@@ -1,5 +1,7 @@
 # DDEV Coder Templates
 
+This is FreelyGive's experimental fork of [ddev/coder-ddev](https://github.com/ddev/coder-ddev). See the [experimental development workflow](experiments/README.md) and [experiment tracker](experiments/TRACKER.md) for planned work, validation and upstream contributions. The hosted-service links below refer to upstream DDEV; they do not launch this fork's experimental templates.
+
 Coder workspace template for DDEV-based development with Docker-in-Docker support, Node.js, and Git.
 
 📚 **Documentation:** [docs.coder.ddev.com](https://docs.coder.ddev.com/)

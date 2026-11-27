@@ -1,0 +1,55 @@
+# Experimental Freeform development
+
+This fork develops optional Freeform capabilities for multiple coding agents, browser and terminal interfaces, and Drupal worktrees with independent runtime data. The Canvas migration template is a downstream consumer. General improvements should remain independently reviewable for contribution to [ddev/coder-ddev](https://github.com/ddev/coder-ddev).
+
+## Current state
+
+The initial baseline is upstream commit `7d46ecb33182e29990b62e415cd6410f9a449b8b`. This setup adds documentation only. Agent selection, CloudCLI, Herdr, worktree helpers and the migration dependency are planned, not implemented or deployed. Track their evidence and upstream links in [TRACKER.md](TRACKER.md).
+
+The baseline includes `freeform`, `drupal-core` and `drupal-contrib`. It does not include `canvas-migration`. Existing migration work must be reconciled from its owning branch before adopting this fork as a dependency; copying another working directory is not a release process.
+
+## Repository and branches
+
+- `origin`: `https://github.com/FreelyGive/coder-ddev-fg-experimental.git`.
+- `upstream`: `https://github.com/ddev/coder-ddev.git`.
+- `main`: follows upstream; remains the default branch initially.
+- `fg-experimental`: long-lived integration branch for reviewed experiments and fork-specific tracking.
+- Feature branches: follow the owning repository's naming instructions in [AGENTS.md](../AGENTS.md). Start upstream contributions from a freshly fetched `upstream/main`; base dependent FG-only work on `fg-experimental` and record that dependency.
+
+Use separate worktrees or checkouts for concurrent tasks. Keep fork-specific documentation and deployment choices out of upstream feature PRs. Once upstream accepts a change, integrate the upstream result and retire any equivalent local patch after checking for conflicts.
+
+The user performs authentication and remote Git pushes. Commit only when requested. Shared files contain no account assignments, deployment credentials, Terraform state or runtime data. Record task-specific Coder assignments in ignored local configuration and verify the target before remote operations.
+
+## Template dependency design
+
+The proposed dependency is shared source code, packaged at a reviewed revision:
+
+```text
+Upstream DDEV Freeform
+    -> FG shared Freeform modules and assets
+        -> FG experimental Freeform template
+        -> Canvas migration template plus migration-specific setup
+            -> Workbench's verified, pinned template package
+```
+
+Extract reusable modules with explicit inputs, outputs and startup ordering. Changing a deployed Coder template name does not establish inheritance. Preserve the repository's self-contained template packaging: canonical shared files are synchronized through `make sync-shared`, never edited in vendored directories.
+
+Record the FG source commit, module versions, image version or digest, packaged archive checksum and successful test evidence for each migration release. A migration release must not silently follow the moving integration branch. Keep the current migration release selected until the replacement passes end-to-end validation.
+
+Before moving existing Terraform resources into modules, inspect their addresses and plan a state-compatible transition. Test in a new disposable workspace first; preserve existing home directories, database volumes and workspace identities during any later upgrade trial.
+
+## Validation and publication
+
+Use the checks required by the owning repository for the files changed. Template changes require formatting, `make validate`, `make test-templates`, relevant shell checks and a real Coder workspace trial. Documentation changes require the applicable documentation checks. Record results rather than treating Terraform validation as proof of runtime behavior.
+
+For each runtime trial, record the source revision, template version, image, enabled options and observed outcome. Check initial startup, browser or SSH reconnect, workspace stop/start, and persistence of project data. Agent authentication is completed by the user. An interface reconnect and a workspace restart are different tests.
+
+Review inherited CI and publishing workflows before enabling them for fork releases. Use a distinct experimental Coder template identity and an inactive test version before promotion. Local source, a Git branch, an uploaded template version and a deployed workspace are separate states; report each accurately.
+
+After testing, inventory the created workspaces and their data. Present the exact cleanup list for the user's retention or deletion decision. A merge does not authorize resource deletion.
+
+## Tracking work
+
+Use the stable IDs in [TRACKER.md](TRACKER.md) until GitHub issues exist. Add the real issue and PR links when published; never substitute a planned issue for an existing one. Each entry should identify its feature branch, tested revision, evidence, upstream disposition and consuming migration release where applicable.
+
+Suggested issue labels are `agent-support`, `interface`, `worktrees`, `database`, `migration-dependency`, and `upstream-candidate`. These are proposed labels, not repository settings applied by this setup.
