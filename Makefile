@@ -6,11 +6,12 @@ VERSION := $(shell cat VERSION 2>/dev/null || echo "1.0.0-beta1")
 DOCKERFILE_DIR := image
 DOCKERFILE := $(DOCKERFILE_DIR)/Dockerfile
 
-# Template directories (name == directory name == Coder template name).
+# Template directories; FG Freeform has a distinct published template name.
 # ci-lock is a separate CI-only mutex template (see ci-lock/template.tf) --
 # deliberately excluded here since it has no shared assets to vendor and no
 # image_version variable; it gets its own validate/push handling below.
-TEMPLATES := drupal-core drupal-contrib freeform
+TEMPLATES := drupal-core drupal-contrib freeform canvas-migration
+TEMPLATE_NAME_freeform := freeform-fg-experimental
 
 # Host path to the drupal-core seed cache (bind-mounted read-only into workspaces).
 # This path is specific to the server where the template is deployed.
@@ -41,16 +42,16 @@ TEMPLATE_EDIT_drupal-core      := --display-name "Drupal Core Development" \
                                    --description "Drupal core dev environment: full DDEV stack, core clone, Umami demo site. Built on the amateescu/ddev-drupal-dev add-on."
 TEMPLATE_EDIT_drupal-contrib   := --display-name "Drupal Contrib Development" \
                                    --description "Drupal contrib module/theme dev: clone any drupal.org project, optional issue branch. Uses ddev/ddev-drupal-contrib."
-TEMPLATE_EDIT_freeform         := --display-name "DDEV Freeform" \
+TEMPLATE_EDIT_freeform         := --display-name "DDEV Freeform FG Experimental" \
                                    --description "Multi-project DDEV workspace: each project gets its own URL via ddev-router Host-header routing." \
                                    --default-ttl 24h
 
 # Shared recipe for pushing any template (call with template name as argument)
 define push_template
 	@echo "Pushing Coder template $(1) (image_version=$(VERSION))..."
-	coder templates push --directory $(1) $(1) --yes --activate=$(ACTIVATE) --variable image_version=$(VERSION) $(TEMPLATE_VARS_$(1))
+	coder templates push --directory $(1) $(or $(TEMPLATE_NAME_$(1)),$(1)) --yes --activate=$(ACTIVATE) --variable image_version=$(VERSION) $(TEMPLATE_VARS_$(1))
 	@echo "Setting template metadata for $(1)..."
-	coder templates edit $(1) --yes $(TEMPLATE_EDIT_$(1))
+	coder templates edit $(or $(TEMPLATE_NAME_$(1)),$(1)) --yes $(TEMPLATE_EDIT_$(1))
 	@echo "Template $(1) push complete"
 endef
 
@@ -116,11 +117,16 @@ sync-claude-module: ## Vendor modules/claude-remote-control into each template d
 	@echo "Synced modules/claude-remote-control into: $(TEMPLATES)"
 
 .PHONY: sync-claude-runner-module
-sync-claude-runner-module: ## Vendor modules/claude-self-hosted-runner into freeform, the only template that offers it (same reason as sync-claude-module: push only bundles the given --directory)
-	@rm -rf freeform/modules/claude-self-hosted-runner
-	@mkdir -p freeform/modules
-	@cp -r modules/claude-self-hosted-runner freeform/modules/claude-self-hosted-runner
-	@echo "Synced modules/claude-self-hosted-runner into: freeform"
+sync-claude-runner-module: ## Vendor the runner into Freeform and its migration derivative
+	@for t in freeform canvas-migration; do \
+		rm -rf $$t/modules/claude-self-hosted-runner; \
+		mkdir -p $$t/modules; \
+		cp -r modules/claude-self-hosted-runner $$t/modules/claude-self-hosted-runner; \
+	done
+
+.PHONY: sync-freeform-base
+sync-freeform-base: ## Build Canvas Migration from the canonical FG Freeform source
+	cp freeform/template.tf canvas-migration/template.tf
 
 .PHONY: sync-vscode-extensions
 sync-vscode-extensions: ## Vendor shared/vscode-extensions.tf into each template dir (same reason as sync-claude-module: push only bundles the given --directory)
@@ -160,7 +166,7 @@ sync-mkcert-setup: ## Vendor shared/mkcert-setup.sh into each template dir (same
 	@echo "Synced shared/mkcert-setup.sh into: $(TEMPLATES)"
 
 .PHONY: sync-shared
-sync-shared: sync-claude-module sync-claude-runner-module sync-vscode-extensions sync-docker-daemon-module sync-bashrc-guard sync-ssh-agent-setup sync-mkcert-setup ## Vendor all shared Terraform assets (modules + vscode-extensions.tf) into each template dir
+sync-shared: sync-freeform-base sync-claude-module sync-claude-runner-module sync-vscode-extensions sync-docker-daemon-module sync-bashrc-guard sync-ssh-agent-setup sync-mkcert-setup ## Vendor all shared Terraform assets (modules + vscode-extensions.tf) into each template dir
 
 .PHONY: validate
 validate: sync-shared ## Validate all Terraform templates (requires terraform in PATH)

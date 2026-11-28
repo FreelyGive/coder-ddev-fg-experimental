@@ -2,7 +2,7 @@ name: Validate Templates
 
 on:
   push:
-    branches: [main]
+    branches: [main, fg-experimental]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        template: [drupal-core, drupal-contrib, freeform]
+        template: [drupal-core, drupal-contrib, freeform, canvas-migration]
       fail-fast: false
     steps:
       - uses: actions/checkout@v6
@@ -53,5 +53,24 @@ jobs:
         with:
           limit-access-to-actor: true
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
+      - name: Check shared assets
+        run: |
+          make sync-shared
+          git diff --exit-code
       - name: Check formatting
         run: terraform fmt -check -recursive
+      - name: Check deterministic packages
+        run: python3 -m unittest discover -s scripts -p 'test_package_template.py'
+
+  migration-scripts:
+    name: Migration installer and session checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install test tools
+        run: sudo apt-get update && sudo apt-get install -y bats shellcheck
+      - name: Check installer and session behavior
+        run: |
+          shellcheck canvas-migration/migration-setup.sh canvas-migration/start-building-ui.sh
+          bats canvas-migration/tests/setup.bats
+          python3 -m unittest discover -s canvas-migration/tests -p 'test_*.py'

@@ -4,9 +4,9 @@ This fork develops optional Freeform capabilities for multiple coding agents, br
 
 ## Current state
 
-The initial baseline is upstream commit `7d46ecb33182e29990b62e415cd6410f9a449b8b`. This setup adds documentation only. Agent selection, CloudCLI, Herdr, worktree helpers and the migration dependency are planned, not implemented or deployed. Track their evidence and upstream links in [TRACKER.md](TRACKER.md).
+The initial baseline is upstream commit `7d46ecb33182e29990b62e415cd6410f9a449b8b`. Canvas Migration now consumes the canonical Freeform Terraform source with a migration-specific extension and shared modules. Deterministic packaging records the exact source content for the workbench. Optional CloudCLI passed an existing-workspace smoke trial; agent control and later restart persistence still need testing. Agent selection, Herdr and worktree helpers remain planned. Track evidence and upstream links in [TRACKER.md](TRACKER.md).
 
-The baseline includes `freeform`, `drupal-core` and `drupal-contrib`. It does not include `canvas-migration`. Existing migration work must be reconciled from its owning branch before adopting this fork as a dependency; copying another working directory is not a release process.
+The fork includes `freeform`, `drupal-core`, `drupal-contrib` and `canvas-migration`. Migration behavior was imported from the workbench's existing v9 package; unfinished Source-destination work stays separate. See [Canvas maintenance](../canvas-migration/MAINTAINERS.md) for provenance, synchronization and packaging.
 
 ## Repository and branches
 
@@ -22,7 +22,7 @@ The user performs authentication and remote Git pushes. Commit only when request
 
 ## Template dependency design
 
-The proposed dependency is shared source code, packaged at a reviewed revision:
+The dependency is shared source code, packaged with a content digest and, for committed builds, a source revision:
 
 ```text
 Upstream DDEV Freeform
@@ -32,7 +32,7 @@ Upstream DDEV Freeform
             -> Workbench's verified, pinned template package
 ```
 
-Extract reusable modules with explicit inputs, outputs and startup ordering. Changing a deployed Coder template name does not establish inheritance. Preserve the repository's self-contained template packaging: canonical shared files are synchronized through `make sync-shared`, never edited in vendored directories.
+`freeform/template.tf` is canonical and is synchronized unchanged into Canvas Migration. A native Terraform override file specializes project settings and startup hooks while retaining the existing root resource addresses. Shared modules continue to provide Docker and agent behavior. Changing a deployed Coder template name does not establish inheritance. Canonical shared files are synchronized through `make sync-shared`, never edited in vendored directories.
 
 Record the FG source commit, module versions, image version or digest, packaged archive checksum and successful test evidence for each migration release. A migration release must not silently follow the moving integration branch. Keep the current migration release selected until the replacement passes end-to-end validation.
 

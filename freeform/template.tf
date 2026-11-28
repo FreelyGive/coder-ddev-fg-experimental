@@ -1,3 +1,4 @@
+# Canonical Freeform base; canvas-migration/migration_override.tf specializes it.
 terraform {
   required_providers {
     coder = {
@@ -87,6 +88,17 @@ data "coder_parameter" "share_projects" {
   order        = 2
 }
 
+data "coder_parameter" "enable_cloudcli" {
+  name         = "enable_cloudcli"
+  display_name = "Enable CloudCLI (experimental)"
+  description  = "Browser UI for agent sessions in this workspace. Installs CloudCLI on startup; requires its own first-use sign-in setup. Does not install or authenticate coding agents."
+  type         = "bool"
+  form_type    = "switch"
+  default      = "false"
+  mutable      = true
+  order        = 30
+}
+
 data "coder_parameter" "vscode_extensions" {
   name         = "vscode_extensions"
   display_name = "VS Code Extensions"
@@ -107,9 +119,30 @@ data "coder_parameter" "vscode_extensions" {
 }
 
 locals {
-  workspace_home      = "/home/coder"
-  selected_extensions = jsondecode(data.coder_parameter.vscode_extensions.value)
-  image_version       = var.image_version
+  setup_complete          = <<-MESSAGE
+    echo ""
+    echo "=== Setup Complete ==="
+    echo ""
+    echo "Registered DDEV project name(s): $CODER_PROJECT_NAMES"
+    echo ""
+    echo "Next steps (repeat for each project name above):"
+    echo "  1. Clone or create your project directory:"
+    echo "       git clone <repo-url> <project-name>"
+    echo "       cd <project-name>"
+    echo "  2. Configure DDEV — project name MUST match a registered name:"
+    echo "       ddev config --project-name=<project-name> --project-type=<type>"
+    echo "  3. Install Coder routing hook (once per project):"
+    echo "       ddev coder-setup"
+    echo "  4. Start DDEV:"
+    echo "       ddev start"
+    echo ""
+  MESSAGE
+  workspace_home          = "/home/coder"
+  workspace_directory     = "${local.workspace_home}/${data.coder_workspace.me.name}"
+  before_agents_startup   = ""
+  extra_agent_environment = {}
+  selected_extensions     = jsondecode(data.coder_parameter.vscode_extensions.value)
+  image_version           = var.image_version
 
   registry_without_version      = replace(var.workspace_image_registry, ":${local.image_version}", "")
   workspace_image_registry_base = replace(local.registry_without_version, ":latest", "")
@@ -177,7 +210,7 @@ variable "enable_adminer" {
 resource "coder_agent" "main" {
   arch = "amd64"
   os   = "linux"
-  dir  = "${local.workspace_home}/${data.coder_workspace.me.name}"
+  dir  = local.workspace_directory
 
   shutdown_script = <<EOT
     echo "Stopping DDEV"
@@ -365,6 +398,8 @@ BASHCOMP
       echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
     fi
 
+    ${local.before_agents_startup}
+
     ${module.claude_remote_control.startup_script}
 
     ${module.claude_self_hosted_runner.startup_script}
@@ -380,26 +415,11 @@ BASHCOMP
         nohup setsid ~/.coder-startup.sh > /tmp/coder-startup-user.log 2>&1 < /dev/null &
     fi
 
-    echo ""
-    echo "=== Setup Complete ==="
-    echo ""
-    echo "Registered DDEV project name(s): $CODER_PROJECT_NAMES"
-    echo ""
-    echo "Next steps (repeat for each project name above):"
-    echo "  1. Clone or create your project directory:"
-    echo "       git clone <repo-url> <project-name>"
-    echo "       cd <project-name>"
-    echo "  2. Configure DDEV — project name MUST match a registered name:"
-    echo "       ddev config --project-name=<project-name> --project-type=<type>"
-    echo "  3. Install Coder routing hook (once per project):"
-    echo "       ddev coder-setup"
-    echo "  4. Start DDEV:"
-    echo "       ddev start"
-    echo ""
+    ${local.setup_complete}
     exit 0
   EOT
 
-  env = {
+  env = merge({
     CODER_AGENT_FORCE_UPDATE    = "1"
     CODER_WORKSPACE_ID          = data.coder_workspace.me.id
     CODER_WORKSPACE_NAME        = data.coder_workspace.me.name
@@ -410,7 +430,7 @@ BASHCOMP
     # Silences Node's runtime deprecation warnings (e.g. url.parse()) that
     # code-server prints once per extension during VS Code Web's install step.
     NODE_NO_WARNINGS = "1"
-  }
+  }, local.extra_agent_environment)
 
   metadata {
     display_name = "Coder DDEV Single-Project"
@@ -437,12 +457,25 @@ resource "docker_volume" "coder_linuxbrew" {
 module "vscode-web" {
   count          = data.coder_workspace.me.start_count
   source         = "registry.coder.com/coder/vscode-web/coder"
-  version        = "~> 1.0"
+  version        = "1.6.2"
   agent_id       = coder_agent.main.id
-  folder         = "/home/coder/${data.coder_workspace.me.name}"
+  folder         = local.workspace_directory
   accept_license = true
   order          = 2
   extensions     = local.selected_extensions
+}
+
+# CloudCLI stays private independently of project sharing. Its registry module
+# uses a subdomain app for root-relative API/WebSocket routes and loopback HTTP.
+module "cloudcli" {
+  count            = try(tobool(data.coder_parameter.enable_cloudcli.value), false) ? data.coder_workspace.me.start_count : 0
+  source           = "registry.coder.com/edd88-pixel/cloudcli/coder"
+  version          = "1.0.1"
+  agent_id         = coder_agent.main.id
+  cloudcli_version = "1.35.0"
+  port             = 3001
+  workspaces_root  = local.workspace_home
+  order            = 3
 }
 
 module "claude_remote_control" {
@@ -547,7 +580,7 @@ resource "docker_container" "workspace" {
   destroy_grace_seconds = 60
   working_dir           = local.workspace_home
   cpu_shares            = var.cpu * 1024
-  memory                = var.memory * 1024 * 1024 * 1024
+  memory                = var.memory * 1024 # Docker provider expects MB, while var.memory is GiB.
   runtime               = "sysbox-runc"
 
   volumes {

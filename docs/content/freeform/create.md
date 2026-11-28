@@ -32,6 +32,10 @@ Off by default, so only you can open your sites. Turn it on to let anyone with t
 
 Choose which extensions VS Code for Web installs. You can also install more extensions from the Extensions view at any time; they stay installed across restarts.
 
+### Enable CloudCLI (experimental, FG fork)
+
+Off by default. FG Freeform and its Canvas Migration derivative can expose CloudCLI as a private browser interface for agent sessions in the same workspace. It requires first-use account setup and an installed, authenticated coding agent. See the [CloudCLI trial](cloudcli.md) for migration-session limitations and checks. This option is not yet available on upstream coder.ddev.com.
+
 ### Enable Claude Code remote control
 
 Off by default. Turn it on to control Claude Code running in this workspace from [claude.ai/code](https://claude.ai/code) or the Claude mobile app. **Claude Code: skip permission prompts** passes `--dangerously-skip-permissions`. See [Claude Code](../workspaces/ai-tools.md#claude-code-remote-control).

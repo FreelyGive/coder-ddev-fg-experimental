@@ -1,15 +1,17 @@
 # Freeform experiment tracker
 
-All entries below are planned work. No GitHub issues, upstream PRs, runtime trials or releases have been created by this setup. Replace pending fields with links and evidence as work progresses.
+EXP-01, EXP-03 and EXP-06 have a local implementation and candidate package; An existing-workspace CloudCLI smoke trial passed; agent control and login persistence across a later restart remain unverified. Other entries remain planned. No GitHub issues or upstream PRs have been created by this work. Replace pending fields with links and evidence as work progresses.
+
+Local evidence on 2026-11-28: all template configurations validate; 64 Terraform mock tests, seven migration installer tests, four session tests and two deterministic packaging tests pass. ShellCheck, Markdown lint and the strict documentation build pass. Work is on `20261128_jamesabrahams_shared_freeform`; the workbench consumer is on `codex/fg-freeform-base` with candidate `migration-fg-v3-cloudcli`. The assembled workbench/audit package validates and has been uploaded inactive for a selected existing-workspace trial. Keep the existing Coder template name `canvas-migration`.
 
 | ID | Work item | Status | Depends on | Fork issue / PR | Upstream issue / PR |
 | --- | --- | --- | --- | --- | --- |
-| EXP-01 | Shared Freeform base and reproducible packaging | Planned | None | Pending | Pending |
+| EXP-01 | Shared Freeform base and reproducible packaging | Local candidate | None | Pending | Pending |
 | EXP-02 | Optional coding agents and IDE launchers | Planned | None; coordinate with EXP-01 | Pending | Pending |
-| EXP-03 | CloudCLI browser interface trial | Planned | EXP-02 for agent matrix | Pending | Pending |
+| EXP-03 | CloudCLI browser interface trial | Runtime smoke passed | EXP-01; EXP-02 for wider agent matrix | Pending | Pending |
 | EXP-04 | Drupal worktrees and database/file lifecycle | Planned | None | Pending | Pending |
 | EXP-05 | Herdr terminal-session trial | Planned | EXP-02 and EXP-04 for full trial | Pending | Pending |
-| EXP-06 | Migration template consumes pinned FG base | Planned | EXP-01; reconcile migration branch | Pending | Pending |
+| EXP-06 | Migration template consumes pinned FG base | Local candidate | EXP-01 | Pending | Pending |
 
 ## EXP-01: Shared Freeform base and reproducible packaging
 
@@ -36,6 +38,8 @@ All entries below are planned work. No GitHub issues, upstream PRs, runtime tria
 **Problem:** Users want a clearer browser interface for coding agents, project files and terminal access.
 
 **Acceptance:** Evaluate the self-hosted UI inside the Coder workspace as an optional app. Check the selected module's Node requirements, provider support, Coder subdomain/WebSocket routing, project discovery and authentication flow. Use a pinned release and owner-restricted access. Keep a working terminal route available.
+
+**Local implementation:** Optional `enable_cloudcli` switch in the shared base, default off; registry module `1.0.1`, CloudCLI `1.35.0`, Node.js 24 image, owner-only subdomain app on loopback port 3001. Freeform and Canvas tests cover disabled, enabled and stopped states. The packaged candidate inherits the same base. Freeform `freeform-cloudcli-v2` and inactive Canvas `migration-fg-v3-cloudcli` have been uploaded. The latter preserves the deployment memory-unit fix and is under an existing-workspace trial. See the [trial instructions](../docs/content/freeform/cloudcli.md). Dashboard hooks are passed per run, so CloudCLI resume is not yet a verified substitute for the Migration Agent terminal.
 
 **Validation:** Launch and reconnect to Claude, Codex and OpenCode sessions where supported; exercise approval prompts, MCP access and workspace stop/start. Record what persists and what requires resuming. Compare usability with the existing interface. No trial recorded yet.
 
@@ -79,3 +83,11 @@ All entries below are planned work. No GitHub issues, upstream PRs, runtime tria
 - Checks run, their results and material gaps.
 - Tested template version and trial date; account-specific resource inventory stays in ignored local configuration.
 - Integration decision, consuming release and cleanup/retention outcome.
+
+## CloudCLI trial evidence, 2026-11-28
+
+Published `freeform-cloudcli-v2` to the separate FG Freeform template and uploaded `migration-fg-v3-cloudcli` inactive to the existing Canvas template. One user-selected existing migration workspace was upgraded; no new workspace was created and the global active migration version stayed unchanged. The branch-local inventory records its identity and recovery backup.
+
+CloudCLI 1.35.0 runs with Node.js 24.22.3, passes its HTTP health check and reports initial synchronization of seven Claude session files with zero failures. The user confirmed first-use login and that the UI works. Migration setup reports ready. The site UUID, content count and Composer checksums match the pre-upgrade baseline; both Drupal-managed files are present. The whole public-files checksum changed during startup, so byte-for-byte preservation of that full tree is not claimed. A database export and project-configuration archive remain in the workspace's persistent home directory.
+
+The live comparison also caught the deployment's memory-unit fix, which is now retained in the shared base and covered by tests. All 64 Terraform mock tests and the workbench package checks pass. Generic Freeform was uploaded but has no separate fresh-workspace runtime trial. CloudCLI-driven agent resume, migration progress hooks and authentication persistence across a subsequent restart still need testing. See the trial guide for Coder's non-blocking JSON-override preview warning.

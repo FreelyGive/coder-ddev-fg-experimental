@@ -155,6 +155,8 @@ nav:
       - freeform/recipes.md
       - freeform/services.md
       - freeform/sharing.md
+      - freeform/canvas-migration.md
+      - freeform/cloudcli.md
   - Drupal:
       - drupal/quickstart.md
   - Working in a Workspace:
