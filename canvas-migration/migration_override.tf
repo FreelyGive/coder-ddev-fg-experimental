@@ -84,6 +84,6 @@ data "coder_parameter" "coding_agents" {
 }
 
 module "codex" {
-  # Creating the project directory before migration-setup would suppress installation.
+  # Let migration-setup own project creation while module scripts run concurrently.
   workdir = null
 }

@@ -34,4 +34,4 @@ Setup writes `~/.local/state/canvas-migration/installed` only after verification
 
 The dashboard continues launching migrations with Claude only. The Canvas form offers Codex under **Additional coding agents**; Claude is required independently of that selection. CloudCLI is a separate switch and defaults off. Codex models, authentication and MCP settings remain user-managed.
 
-The Codex module must use `workdir = null` in this extension. Creating the project directory before migration setup would trigger the existing-project protection and prevent installation. The terminal launcher still opens `local.workspace_directory` after setup. Run fresh-workspace installation checks when changing this contract.
+The Codex module must use `workdir = null` in this extension. This leaves project creation to migration setup while module scripts run concurrently, avoiding a race with its existing-project checks. The terminal launcher still opens `local.workspace_directory` after setup. Run fresh-workspace installation checks when changing this contract.

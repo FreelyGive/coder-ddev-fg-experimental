@@ -4,7 +4,7 @@
 
 - Feature branch: `20261201_jamesabrahams_coding_agents`.
 - Upstream base: `7d46ecb33182e29990b62e415cd6410f9a449b8b`.
-- Feature commit: `2c01932` (local; user pushes).
+- Feature commit: `d3fe62c` (local; user pushes).
 - Integration target: `fg-experimental`, with the existing Canvas Migration template consuming the tested source.
 - Dependencies: upstream Freeform only; CloudCLI and Canvas-specific changes are excluded from the feature branch.
 - Upstream issue/discussion and PR: not opened.
@@ -13,13 +13,15 @@
 
 ## Implementation and evidence
 
-The new multi-select defaults to Claude, preserving access to existing saved Claude settings. Selecting Codex adds the registry module and a terminal launcher with an optional saved-session picker. Claude permission settings appear only with remote control enabled; runner capacity appears only with the runner enabled. Saved parameter names and types remain unchanged. Other templates retain the shared modules' previous visibility defaults.
+The new multi-select defaults to Claude, preserving access to existing saved Claude settings. Selecting Codex adds the registry module and a terminal launcher with an optional saved-session picker. All Claude settings appear together only when Claude is selected. Permission and capacity values only take effect for the enabled mode. Saved parameter names and types remain unchanged. Other templates retain the shared modules' previous visibility defaults.
 
 Codex uses registry module `5.5.0`, CLI `0.172.0`, and `manage_config = false`. It does not inject credentials, change user configuration or launch an automated task. CloudCLI remains independently optional and defaults off. No AgentAPI integration is added.
 
-The Canvas extension always retains Claude and offers Codex as an additional agent. Its launcher opens the migration project. Its Codex installer does not pre-create that directory, which would otherwise suppress migration installation. The dashboard's launch code and progress hooks are unchanged.
+The Canvas extension always retains Claude and offers Codex as an additional agent. Its launcher opens the migration project. Its Codex installer does not pre-create that directory, avoiding a race with migration setup. The dashboard's launch code and progress hooks are unchanged.
 
-Standalone validation passed on 2026-12-01: Terraform 1.9.8 formatting, all template configurations, 55 mock tests, strict documentation build, Markdown lint and documented-parameter checks. Runtime trial results and the final integration revision will be recorded after testing. User sign-in and authenticated agent/MCP interaction remain separate acceptance checks; no credentials are copied from the host.
+Standalone validation passed on 2026-12-01: Terraform 1.9.8 formatting, all template configurations, 56 mock tests, strict documentation build, Markdown lint and documented-parameter checks. Runtime trial results and the final integration revision will be recorded after testing. User sign-in and authenticated agent/MCP interaction remain separate acceptance checks; no credentials are copied from the host.
+
+The deployed Coder 2.38.11 preview library has a [known chained-count limitation](https://github.com/coder/preview/blob/c0dfdeecbd89/preview_test.go#L153-L179). A second visibility layer silently omitted permission/capacity controls in the browser despite passing Terraform tests. The implementation therefore gates all Claude fields on agent selection, with no second conditional layer. The first fresh workspace also exposed a home-ownership race; ownership is now established before concurrent agent scripts start.
 
 ## Draft upstream PR description
 
@@ -30,7 +32,7 @@ Allow Freeform users to select Claude Code, Codex CLI, both or neither, showing 
 ## How This PR Solves The Issue
 
 - Default the new selector to Claude so existing workspace modes remain available on upgrade.
-- Show Claude remote-control and runner switches only when selected, and show their dependent settings only when enabled.
+- Show Claude remote-control and runner switches only when selected, together with their settings.
 - Install Codex using registry module `5.5.0` and CLI `0.172.0`, preserving user-managed configuration and authentication.
 - Add an interactive terminal launcher and optional saved-session picker without AgentAPI or an automated prompt.
 - Keep shared-module defaults compatible for Drupal Core and Contrib and vendor changes through the existing synchronization targets.
@@ -41,7 +43,7 @@ Create a fresh Freeform workspace and check no-agent, Claude-only, Codex-only an
 
 ## Automated Testing Overview
 
-All 55 standalone template mock tests pass, including new checks for no integrations, Codex-only, mixed agents retaining Claude flags, stopped workspaces and the legacy Claude default. Formatting, template validation, strict documentation build, Markdown lint and documented-parameter checks pass. Mock tests do not establish browser visibility or authenticated runtime behavior.
+All 56 standalone template mock tests pass, including new checks for no integrations, Codex-only, mixed agents retaining Claude flags, stopped workspaces and the legacy Claude default. Formatting, template validation, strict documentation build, Markdown lint and documented-parameter checks pass. Mock tests do not establish browser visibility or authenticated runtime behavior.
 
 ## Release/Deployment Notes
 

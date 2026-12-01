@@ -479,15 +479,13 @@ module "cloudcli" {
 }
 
 module "claude_remote_control" {
-  show_parameters      = contains(local.selected_coding_agents, "claude")
-  conditional_settings = true
-  source               = "./modules/claude-remote-control"
-  agent_id             = coder_agent.main.id
+  show_parameters = contains(local.selected_coding_agents, "claude")
+  source          = "./modules/claude-remote-control"
+  agent_id        = coder_agent.main.id
 }
 
 module "claude_self_hosted_runner" {
   show_parameters        = contains(local.selected_coding_agents, "claude")
-  conditional_settings   = true
   source                 = "./modules/claude-self-hosted-runner"
   remote_control_enabled = module.claude_remote_control.enabled
 }

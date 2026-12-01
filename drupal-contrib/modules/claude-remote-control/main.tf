@@ -19,8 +19,10 @@ data "coder_parameter" "enable_claude_code" {
   order     = var.parameter_order
 }
 
+# Coder preview does not reliably re-evaluate chained count conditions. Keep
+# these fields conditional on agent selection, rather than the mode switch.
 data "coder_parameter" "claude_code_skip_permissions" {
-  count        = var.show_parameters && (!var.conditional_settings || local.enabled) ? 1 : 0
+  count        = var.show_parameters ? 1 : 0
   name         = "claude_code_skip_permissions"
   display_name = "Claude Code: skip permission prompts"
   description  = "Pass --dangerously-skip-permissions. Only takes effect when remote control is enabled."
