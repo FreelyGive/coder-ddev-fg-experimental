@@ -19,9 +19,11 @@ Codex uses registry module `5.5.0`, CLI `0.172.0`, and `manage_config = false`. 
 
 The Canvas extension always retains Claude and offers Codex as an additional agent. Its launcher opens the migration project. Its Codex installer does not pre-create that directory, avoiding a race with migration setup. The dashboard's launch code and progress hooks are unchanged.
 
-Standalone validation passed on 2026-12-01: Terraform 1.9.8 formatting, all template configurations, 56 mock tests, strict documentation build, Markdown lint and documented-parameter checks. Runtime trial results and the final integration revision will be recorded after testing. User sign-in and authenticated agent/MCP interaction remain separate acceptance checks; no credentials are copied from the host.
+Standalone validation passed on 2026-12-01: Terraform 1.9.8 formatting, all template configurations, 56 mock tests, strict documentation build, Markdown lint and documented-parameter checks. Integration commit `d82dd945069fe8127c9a396a49fc7c5219f5de2b` passes 71 combined template mock tests and is packaged as inactive Canvas candidate `migration-fg-v5-codex`. User sign-in and authenticated agent/MCP interaction remain separate acceptance checks; no credentials are copied from the host.
 
 The deployed Coder 2.38.11 preview library has a [known chained-count limitation](https://github.com/coder/preview/blob/c0dfdeecbd89/preview_test.go#L153-L179). A second visibility layer silently omitted permission/capacity controls in the browser despite passing Terraform tests. The implementation therefore gates all Claude fields on agent selection, with no second conditional layer. The first fresh workspace also exposed a home-ownership race; ownership is now established before concurrent agent scripts start.
+
+Live checks on 2026-12-01: the upstream-only `freeform-agents-v3` browser form correctly hides all Claude controls for Codex-only selection and reveals remote control, permission, runner and capacity controls for mixed selection. Codex CLI 0.172.0 installs successfully in fresh Freeform and Canvas trials; its script explicitly preserves user configuration. The combined FG candidate is `freeform-fg-agents-v4`, retaining default-off CloudCLI. User login, authenticated model/MCP interaction, resume and authentication persistence are not yet verified. No paid task or existing migration was started or resumed.
 
 ## Draft upstream PR description
 

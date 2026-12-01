@@ -9,7 +9,7 @@ Local evidence on 2026-11-28: all template configurations validate; 64 Terraform
 | ID | Work item | Status | Depends on | Fork issue / PR | Upstream issue / PR |
 | --- | --- | --- | --- | --- | --- |
 | EXP-01 | Shared Freeform base and reproducible packaging | Local candidate | None | Pending | Pending |
-| EXP-02 | Optional coding agents and conditional settings | Claude/Codex local candidate | None; coordinate with EXP-01 | Pending | Pending |
+| EXP-02 | Optional coding agents and conditional settings | Claude/Codex form and install verified | None; coordinate with EXP-01 | Pending | Pending |
 | EXP-03 | CloudCLI browser interface trial | Runtime smoke passed; upstream branch extracted | No shared-base dependency; EXP-02 for wider agent matrix | [Proposal](proposals/cloudcli.md) | Not opened |
 | EXP-04 | Drupal worktrees and database/file lifecycle | Planned | None | Pending | Pending |
 | EXP-05 | Herdr terminal-session trial | Planned | EXP-02 and EXP-04 for full trial | Pending | Pending |
@@ -43,7 +43,7 @@ Local evidence on 2026-11-28: all template configurations validate; 64 Terraform
 
 **Local implementation:** Optional `enable_cloudcli` switch in the shared base, default off; registry module `1.0.1`, CloudCLI `1.35.0`, Node.js 24 image, owner-only subdomain app on loopback port 3001. Freeform and Canvas tests cover disabled, enabled and stopped states. The packaged candidate inherits the same base. Freeform `freeform-cloudcli-v2` and inactive Canvas `migration-fg-v3-cloudcli` have been uploaded. The latter preserves the deployment memory-unit fix and is under an existing-workspace trial. See the [trial instructions](../docs/content/freeform/cloudcli.md). Dashboard hooks are passed per run, so CloudCLI resume is not yet a verified substitute for the Migration Agent terminal.
 
-**Validation:** The 2026-11-28 migration-workspace smoke trial below verified health, history indexing and user login/UI access. Still test launch and reconnect to Claude, Codex and OpenCode sessions where supported, approval prompts, MCP access and workspace stop/start. Record what persists and what requires resuming. Plain-Freeform runtime validation of the extracted branch is still required; see the [upstream proposal](proposals/cloudcli.md).
+**Validation:** The 2026-11-28 migration-workspace smoke trial below verified health, history indexing and user login/UI access. Still test launch and reconnect to Claude and Codex sessions where supported, approval prompts, MCP access and workspace stop/start. Record what persists and what requires resuming. Plain-Freeform runtime validation of the extracted branch is still required; see the [upstream proposal](proposals/cloudcli.md).
 
 **Upstream scope:** Optional interface integration if the trial demonstrates value; propose module fixes to the module's owning repository.
 
@@ -93,3 +93,11 @@ Published `freeform-cloudcli-v2` to the separate FG Freeform template and upload
 CloudCLI 1.35.0 runs with Node.js 24.22.3, passes its HTTP health check and reports initial synchronization of seven Claude session files with zero failures. The user confirmed first-use login and that the UI works. Migration setup reports ready. The site UUID, content count and Composer checksums match the pre-upgrade baseline; both Drupal-managed files are present. The whole public-files checksum changed during startup, so byte-for-byte preservation of that full tree is not claimed. A database export and project-configuration archive remain in the workspace's persistent home directory.
 
 The live comparison also caught the deployment's memory-unit fix, which is now retained in the shared base and covered by tests. All 64 Terraform mock tests and the workbench package checks pass. Generic Freeform was uploaded but has no separate fresh-workspace runtime trial. CloudCLI-driven agent resume, migration progress hooks and authentication persistence across a subsequent restart still need testing. See the trial guide for Coder's non-blocking JSON-override preview warning.
+
+## Codex trial evidence, 2026-12-01
+
+The standalone contribution through `d3fe62c` is merged without squashing into `fg-experimental`. Integration commit `d82dd945069fe8127c9a396a49fc7c5219f5de2b` supplies the existing Canvas template's `migration-fg-v5-codex` package and the combined Freeform candidate `freeform-fg-agents-v4`. Both are inactive candidates. The workbench consumes that committed package; dashboard source and migration dispatch remain Claude-only. CloudCLI remains independently optional and defaults off. No upstream PR has been opened.
+
+Validation: 56 standalone and 71 combined Terraform mock tests passed, with formatting, template validation and documentation checks. The browser form now reliably shows all Claude controls only when selected. The deployed preview library cannot render chained conditional counts, so the extra mode-dependent visibility layer was removed. Fresh Freeform and Canvas trials installed Codex CLI 0.172.0 without managing user configuration. The home-ownership race found during the first trial is fixed before concurrent agent scripts launch.
+
+Authentication, model/MCP interaction, session resume and login persistence require user acceptance. The trial does not establish Codex compatibility with the dashboard's Claude hooks. Existing migration workspaces and globally active template versions are unchanged; exact trial identities and retention decisions are recorded in the ignored branch-local inventory.
