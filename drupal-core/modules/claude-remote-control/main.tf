@@ -32,11 +32,10 @@ data "coder_parameter" "claude_code_skip_permissions" {
 }
 
 locals {
-  # Deliberately compared as strings, not tobool(): the blanket coder_parameter
-  # mock in callers' tests defaults every parameter's value to "[]", which
-  # tobool() would reject outright.
-  enabled          = try(data.coder_parameter.enable_claude_code[0].value == "true", false)
-  skip_permissions = try(data.coder_parameter.claude_code_skip_permissions[0].value == "true", false)
+  # The live form can supply booleans; provider values are strings. Invalid mock
+  # defaults and absent conditional parameters safely resolve to false.
+  enabled          = try(tobool(data.coder_parameter.enable_claude_code[0].value), false)
+  skip_permissions = try(tobool(data.coder_parameter.claude_code_skip_permissions[0].value), false)
   extra_flags      = local.skip_permissions ? "--dangerously-skip-permissions" : ""
 
   # `claude` is installed via Homebrew (linuxbrew), which is only on PATH in

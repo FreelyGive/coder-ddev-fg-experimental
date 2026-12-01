@@ -90,3 +90,11 @@ run "legacy_default" {
     error_message = "The new parameter must default to Claude for existing workspace upgrades."
   }
 }
+
+run "home_ready_before_agent" {
+  command = plan
+  assert {
+    condition     = startswith(docker_container.workspace[0].command[2], "sudo chown coder:coder /home/coder && ")
+    error_message = "The bind-mounted home must be writable before the agent launches concurrent module scripts."
+  }
+}

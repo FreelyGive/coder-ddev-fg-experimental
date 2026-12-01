@@ -33,8 +33,8 @@ data "coder_parameter" "claude_runner_capacity" {
 }
 
 locals {
-  # Compared as strings, not tobool(): see modules/claude-remote-control.
-  enabled     = try(data.coder_parameter.enable_claude_runner[0].value == "true", false)
+  # Accept booleans from the live form and string values from the provider.
+  enabled     = try(tobool(data.coder_parameter.enable_claude_runner[0].value), false)
   capacity    = try(tonumber(data.coder_parameter.claude_runner_capacity[0].value), 1)
   secret_file = "/home/coder/.claude-runner/environment-secret"
 

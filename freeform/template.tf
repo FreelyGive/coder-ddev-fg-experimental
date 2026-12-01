@@ -579,7 +579,8 @@ resource "docker_container" "workspace" {
     "ELECTRON_NO_SANDBOX=1",
   ]
 
-  command = ["sh", "-c", coder_agent.main.init_script]
+  # Module scripts run concurrently with startup_script. Prepare the home first.
+  command = ["sh", "-c", "sudo chown coder:coder /home/coder && ${coder_agent.main.init_script}"]
   restart = "unless-stopped"
 
   security_opts = [
