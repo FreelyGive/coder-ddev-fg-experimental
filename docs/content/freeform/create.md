@@ -34,7 +34,15 @@ Choose which extensions VS Code for Web installs. You can also install more exte
 
 ### Enable CloudCLI (experimental, FG fork)
 
-Off by default. FG Freeform and its Canvas Migration derivative can expose CloudCLI as a private browser interface for agent sessions in the same workspace. It requires first-use account setup and an installed, authenticated coding agent. See the [CloudCLI trial](cloudcli.md) for migration-session limitations and checks. This option is not yet available on upstream coder.ddev.com.
+This option is available in FG Freeform and its Canvas Migration derivative; it is not yet available on upstream coder.ddev.com. See the [CloudCLI trial](cloudcli.md) for migration-specific limitations and evidence.
+
+Off by default. Turn it on to add a private **CloudCLI** browser app for agent sessions in this workspace. Wait for the app to become healthy, then complete CloudCLI's first-use account setup. Coder sign-in and CloudCLI sign-in are separate. The module does not install or authenticate coding agents; set up your chosen agent in the workspace separately.
+
+The integration pins the [CloudCLI registry module](https://registry.coder.com/modules/edd88-pixel/cloudcli) to `1.0.1` and CloudCLI to `1.35.0`. It requires Node.js 22 or newer and npm, supplied by the current workspace image. The Coder deployment needs wildcard app URLs with TLS and WebSocket support. CloudCLI listens on loopback port `3001` and uses an owner-only subdomain app; **Public Sharing** for DDEV projects does not expose it.
+
+Project discovery covers `/home/coder`. Session history belongs to this workspace; the app does not aggregate sessions from other Coder workspaces. Finding saved history does not guarantee attachment to an agent already running in another terminal. Verify resume behavior before using it to control an existing session.
+
+CloudCLI stores its package, database and logs under `~/.coder-modules/edd88-pixel/cloudcli` on the persistent home volume. To disable it, turn off the switch and restart the workspace after active agents finish. The next start omits the app and its install/start scripts, while retaining saved data. Check `logs/install.log`, `logs/start.log` and `logs/cloudcli.log` in that directory if startup fails.
 
 ### Enable Claude Code remote control
 
