@@ -2,13 +2,15 @@
 
 EXP-01, EXP-03 and EXP-06 have a local implementation and candidate package; An existing-workspace CloudCLI smoke trial passed; agent control and login persistence across a later restart remain unverified. Other entries remain planned. No GitHub issues or upstream PRs have been created by this work. Replace pending fields with links and evidence as work progresses.
 
+Upstream preparation on 2026-12-01: `fg-experimental` now includes the previously tested combined branch. CloudCLI has a separate upstream-based feature branch and [proposal write-up](proposals/cloudcli.md); the [coding-agent proposal](proposals/coding-agents.md) remains design-only. Keep proposal documents on the integration branch and feature branches until upstream acceptance. See the [contribution workflow](README.md#preparing-upstream-contributions).
+
 Local evidence on 2026-11-28: all template configurations validate; 64 Terraform mock tests, seven migration installer tests, four session tests and two deterministic packaging tests pass. ShellCheck, Markdown lint and the strict documentation build pass. Work is on `20261128_jamesabrahams_shared_freeform`; the workbench consumer is on `codex/fg-freeform-base` with candidate `migration-fg-v3-cloudcli`. The assembled workbench/audit package validates and has been uploaded inactive for a selected existing-workspace trial. Keep the existing Coder template name `canvas-migration`.
 
 | ID | Work item | Status | Depends on | Fork issue / PR | Upstream issue / PR |
 | --- | --- | --- | --- | --- | --- |
 | EXP-01 | Shared Freeform base and reproducible packaging | Local candidate | None | Pending | Pending |
 | EXP-02 | Optional coding agents and IDE launchers | Planned | None; coordinate with EXP-01 | Pending | Pending |
-| EXP-03 | CloudCLI browser interface trial | Runtime smoke passed | EXP-01; EXP-02 for wider agent matrix | Pending | Pending |
+| EXP-03 | CloudCLI browser interface trial | Runtime smoke passed; upstream branch extracted | No shared-base dependency; EXP-02 for wider agent matrix | [Proposal](proposals/cloudcli.md) | Not opened |
 | EXP-04 | Drupal worktrees and database/file lifecycle | Planned | None | Pending | Pending |
 | EXP-05 | Herdr terminal-session trial | Planned | EXP-02 and EXP-04 for full trial | Pending | Pending |
 | EXP-06 | Migration template consumes pinned FG base | Local candidate | EXP-01 | Pending | Pending |
@@ -25,9 +27,9 @@ Local evidence on 2026-11-28: all template configurations validate; 64 Terraform
 
 ## EXP-02: Optional coding agents and IDE launchers
 
-**Problem:** Current Freeform integration centers on Claude; users need Claude, Codex, OpenCode and Antigravity choices.
+**Problem:** Current Freeform integration centers on Claude; users need Claude, Codex and OpenCode choices with a shorter, conditional settings form. Gemini CLI and Antigravity are deferred.
 
-**Acceptance:** Independently select CLI agents and a preferred launcher while retaining the current default behavior. Treat Antigravity's IDE connection separately from CLI execution. Verify existing registry modules and base-image prerequisites before implementation. Document installation, user authentication, project directory, instructions/skills, MCP setup and resume behavior for each integration. Do not assume Claude configuration or permission settings apply to other agents.
+**Acceptance:** Select one or more CLI agents while preserving existing Claude configurations. Show settings only for selected agents, with runner-only settings conditional on the Claude mode. Use registry modules after verifying their interfaces and base-image prerequisites. Document installation, user authentication, project directory, instructions/skills, MCP setup and resume behavior for each integration. Do not assume Claude configuration or permission settings apply to other agents. Keep CloudCLI independent and default off. See the [design proposal](proposals/coding-agents.md).
 
 **Validation:** Disabled options install or launch nothing for that option. Test each enabled option, mixed selections, restart behavior and a simple project/MCP interaction. Record unsupported capabilities explicitly. No trial recorded yet.
 
@@ -41,7 +43,7 @@ Local evidence on 2026-11-28: all template configurations validate; 64 Terraform
 
 **Local implementation:** Optional `enable_cloudcli` switch in the shared base, default off; registry module `1.0.1`, CloudCLI `1.35.0`, Node.js 24 image, owner-only subdomain app on loopback port 3001. Freeform and Canvas tests cover disabled, enabled and stopped states. The packaged candidate inherits the same base. Freeform `freeform-cloudcli-v2` and inactive Canvas `migration-fg-v3-cloudcli` have been uploaded. The latter preserves the deployment memory-unit fix and is under an existing-workspace trial. See the [trial instructions](../docs/content/freeform/cloudcli.md). Dashboard hooks are passed per run, so CloudCLI resume is not yet a verified substitute for the Migration Agent terminal.
 
-**Validation:** Launch and reconnect to Claude, Codex and OpenCode sessions where supported; exercise approval prompts, MCP access and workspace stop/start. Record what persists and what requires resuming. Compare usability with the existing interface. No trial recorded yet.
+**Validation:** The 2026-11-28 migration-workspace smoke trial below verified health, history indexing and user login/UI access. Still test launch and reconnect to Claude, Codex and OpenCode sessions where supported, approval prompts, MCP access and workspace stop/start. Record what persists and what requires resuming. Plain-Freeform runtime validation of the extracted branch is still required; see the [upstream proposal](proposals/cloudcli.md).
 
 **Upstream scope:** Optional interface integration if the trial demonstrates value; propose module fixes to the module's owning repository.
 

@@ -18,6 +18,28 @@ The fork includes `freeform`, `drupal-core`, `drupal-contrib` and `canvas-migrat
 
 Use separate worktrees or checkouts for concurrent tasks. Keep fork-specific documentation and deployment choices out of upstream feature PRs. Once upstream accepts a change, integrate the upstream result and retire any equivalent local patch after checking for conflicts.
 
+## Preparing upstream contributions
+
+Keep one feature branch per contribution until upstream merges it. Merge the feature branch into `fg-experimental` for combined testing, while keeping its own history based on upstream and free of Canvas-specific changes. Put the proposal Markdown under [`proposals/`](proposals/README.md) on `fg-experimental`, not on the feature branch. There is no need to open a PR or maintain a second copy as a patch file during local testing.
+
+1. Refresh `upstream/main` and create the feature in a separate worktree using the branch naming convention above. Record the full upstream base commit in its proposal.
+2. Implement and validate the feature on plain Freeform. Commit its source, tests and user documentation on the feature branch. Keep deployment assignments, proposal tracking and Canvas integration on the FG side.
+3. Merge that branch into `fg-experimental` without squashing, then test the combined result. If equivalent code already exists from an earlier combined commit, reconcile it during the merge without duplicating it or rewriting published history.
+4. Make feature fixes on the feature branch first and merge them into `fg-experimental`. Never merge `fg-experimental` back into an upstream feature branch. Add Canvas-specific adjustments separately on the integration branch.
+5. Update the proposal with the feature commit, integration commit, exact test evidence, remaining checks and dependencies. A trial of an earlier combined version is useful evidence but does not prove that the extracted branch passed the same runtime checks.
+6. When ready, follow the upstream contribution guidance, including discussion before a substantial feature. The user pushes the feature branch. Open the upstream PR from that branch and use the proposal's PR description. Record the real link; until then, mark it as not opened.
+7. After upstream merges, sync the clean `main` and integrate upstream into `fg-experimental`. Upstream may squash or edit the contribution, so check the resulting behavior and diff rather than relying only on commit ancestry. Keep the feature branch until acceptance is verified; retire it only with the user's agreement.
+
+For example, review the CloudCLI contribution independently with:
+
+```bash
+git diff 7d46ecb33182e29990b62e415cd6410f9a449b8b...20261201_jamesabrahams_optional_cloudcli
+```
+
+The recorded base keeps that review reproducible. Before submission, also compare against freshly fetched `upstream/main` and reconcile upstream changes on the feature branch. Dependent features must name their prerequisite branches and intended submission order; do not silently include unrelated work.
+
+Only generate a patch when someone requests one. The branch is the authoritative contribution; a separately maintained patch would drift. A local Git merge does not publish a Coder version, change the workbench's pinned package or restart a workspace.
+
 The user performs authentication and remote Git pushes. Commit only when requested. Shared files contain no account assignments, deployment credentials, Terraform state or runtime data. Record task-specific Coder assignments in ignored local configuration and verify the target before remote operations.
 
 ## Template dependency design
