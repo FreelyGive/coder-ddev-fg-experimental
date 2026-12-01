@@ -34,7 +34,7 @@ Choose which extensions VS Code for Web installs. You can also install more exte
 
 ### Coding agents
 
-Select **Claude Code**, **Codex CLI**, both, or neither. Claude is selected by default so existing remote-control and runner settings remain available on upgrade. Selecting Claude exposes its existing switches; permission settings appear only with remote control enabled, and runner capacity appears only with the runner enabled. The existing parameter names and types are retained. The base image still includes Claude even when its integrations are deselected.
+Select **Claude Code**, **Codex CLI**, both, or neither. Claude is selected by default so existing remote-control and runner settings remain available on upgrade. Selecting Claude exposes its remote-control, permission and runner settings. Permission and capacity settings only take effect when their corresponding mode is enabled. All Claude settings disappear when Claude is deselected. The existing parameter names and types are retained. The base image still includes Claude even when its integrations are deselected.
 
 Selecting Codex installs it through the [Codex registry module](https://registry.coder.com/modules/coder-labs/codex) (`5.5.0`, CLI `0.172.0`) and adds a **Codex** terminal app. Wait for the Codex installation script to finish, then open the app and complete login and project trust yourself. The app starts in the workspace project directory; use the terminal to work in another DDEV project. It runs on the workspace host, so use `ddev exec` for commands inside your project's container.
 

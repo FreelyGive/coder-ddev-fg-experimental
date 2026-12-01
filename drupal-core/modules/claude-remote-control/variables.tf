@@ -20,9 +20,3 @@ variable "show_parameters" {
   type        = bool
   default     = true
 }
-
-variable "conditional_settings" {
-  description = "Only show dependent settings when this Claude integration is enabled."
-  type        = bool
-  default     = false
-}

@@ -17,8 +17,10 @@ data "coder_parameter" "enable_claude_runner" {
   order     = var.parameter_order
 }
 
+# Coder preview does not reliably re-evaluate chained count conditions. Keep
+# these fields conditional on agent selection, rather than the mode switch.
 data "coder_parameter" "claude_runner_capacity" {
-  count        = var.show_parameters && (!var.conditional_settings || local.enabled) ? 1 : 0
+  count        = var.show_parameters ? 1 : 0
   name         = "claude_runner_capacity"
   display_name = "Claude Code runner: concurrent sessions"
   description  = "How many sessions this workspace hosts at once, one runner each. They share this workspace's Docker daemon and DDEV; a skill installed for them says how to avoid conflicts. Only takes effect when the runner is enabled."
