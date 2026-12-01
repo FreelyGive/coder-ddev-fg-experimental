@@ -127,6 +127,7 @@ sync-claude-runner-module: ## Vendor the runner into Freeform and its migration 
 .PHONY: sync-freeform-base
 sync-freeform-base: ## Build Canvas Migration from the canonical FG Freeform source
 	cp freeform/template.tf canvas-migration/template.tf
+	cp freeform/coding-agents.tf canvas-migration/coding-agents.tf
 
 .PHONY: sync-vscode-extensions
 sync-vscode-extensions: ## Vendor shared/vscode-extensions.tf into each template dir (same reason as sync-claude-module: push only bundles the given --directory)

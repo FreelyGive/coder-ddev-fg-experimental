@@ -38,3 +38,15 @@ variable "launch_script" {
   type        = string
   default     = ""
 }
+
+variable "show_parameters" {
+  description = "Whether to expose and enable this Claude integration."
+  type        = bool
+  default     = true
+}
+
+variable "conditional_settings" {
+  description = "Only show dependent settings when this Claude integration is enabled."
+  type        = bool
+  default     = false
+}

@@ -12,7 +12,7 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = "https://github.com/FreelyGive/coder-ddev-fg-experimental.git"
-COMMON = ["template.tf", "vscode-extensions.tf", "bashrc-symlink-guard.sh",
+COMMON = ["template.tf", "coding-agents.tf", "vscode-extensions.tf", "bashrc-symlink-guard.sh",
           "ssh-agent-setup.sh", "mkcert-setup.sh", ".terraform.lock.hcl", "README.md"]
 MIGRATION = ["migration.tf", "migration_override.tf", "migration-setup.sh",
              "migration-session.py", "start-building-ui.sh", "MAINTAINERS.md"]
@@ -30,6 +30,8 @@ def collect(template):
     directory = ROOT / template
     if template == "canvas-migration" and (directory / "template.tf").read_bytes() != (ROOT / "freeform/template.tf").read_bytes():
         raise ValueError("Canvas base differs from Freeform; run make sync-shared.")
+    if template == "canvas-migration" and (directory / "coding-agents.tf").read_bytes() != (ROOT / "freeform/coding-agents.tf").read_bytes():
+        raise ValueError("Canvas coding agents differ from Freeform; run make sync-shared.")
     paths = [directory / name for name in COMMON + (MIGRATION if template == "canvas-migration" else [])]
     for module in MODULES:
         canonical = ROOT / "modules" / module

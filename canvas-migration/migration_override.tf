@@ -19,8 +19,11 @@ data "coder_parameter" "share_projects" {
 }
 
 locals {
-  project_names       = [data.coder_parameter.project_names.value]
-  workspace_directory = "${local.workspace_home}/${local.project_names[0]}"
+  required_coding_agents = ["claude"]
+  default_coding_agents  = []
+  coding_agent_directory = local.workspace_directory
+  project_names          = [data.coder_parameter.project_names.value]
+  workspace_directory    = "${local.workspace_home}/${local.project_names[0]}"
   extra_agent_environment = {
     MIGRATION_START_BUILDING_UI = data.coder_parameter.start_building_ui.value
     MIGRATION_SOURCE_URL        = data.coder_parameter.migration_source_url.value
@@ -73,4 +76,14 @@ module "claude_remote_control" {
   default_skip_permissions = true
   project_directory        = local.workspace_directory
   launch_script            = data.coder_parameter.start_building_ui.value == "true" ? file("${path.module}/start-building-ui.sh") : ""
+}
+
+data "coder_parameter" "coding_agents" {
+  display_name = "Additional coding agents"
+  description  = "The migration dashboard uses Claude. Optionally install Codex for manual work in this workspace; it does not change the migration runner."
+}
+
+module "codex" {
+  # Creating the project directory before migration-setup would suppress installation.
+  workdir = null
 }

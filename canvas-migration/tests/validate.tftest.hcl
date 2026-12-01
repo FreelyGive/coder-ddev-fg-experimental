@@ -1,3 +1,8 @@
+override_data {
+  target = data.coder_parameter.coding_agents
+  values = { value = "[]" }
+}
+
 mock_provider "coder" {
   mock_data "coder_workspace" {
     defaults = { start_count = 1, id = "mock-workspace-id", name = "test-workspace" }
@@ -17,11 +22,11 @@ override_data {
   values = { value = "[]" }
 }
 override_data {
-  target = module.claude_remote_control.data.coder_parameter.enable_claude_code
+  target = module.claude_remote_control.data.coder_parameter.enable_claude_code[0]
   values = { value = "true" }
 }
 override_data {
-  target = module.claude_remote_control.data.coder_parameter.claude_code_skip_permissions
+  target = module.claude_remote_control.data.coder_parameter.claude_code_skip_permissions[0]
   values = { value = "true" }
 }
 run "migration_defaults" {
@@ -45,6 +50,22 @@ run "migration_defaults" {
   assert {
     condition     = coder_agent.main.env.MIGRATION_SOURCE_URL == "" && coder_agent.main.env.MIGRATION_GIT_REPOSITORY == ""
     error_message = "Migration inputs must be optional."
+  }
+}
+
+run "optional_codex_keeps_claude" {
+  command = plan
+  override_data {
+    target = data.coder_parameter.coding_agents
+    values = { value = "[\"codex\"]" }
+  }
+  assert {
+    condition     = contains(local.selected_coding_agents, "claude") && module.claude_remote_control.enabled && length(module.codex) == 1
+    error_message = "Optional Codex must not replace the Claude migration integration."
+  }
+  assert {
+    condition     = local.coding_agent_directory == "/home/coder/migration" && local.required_coding_agents == ["claude"]
+    error_message = "Codex must open the existing migration project while Claude remains required."
   }
 }
 run "sharing" {

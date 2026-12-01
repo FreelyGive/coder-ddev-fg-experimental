@@ -44,6 +44,16 @@ Project discovery covers `/home/coder`. Session history belongs to this workspac
 
 CloudCLI stores its package, database and logs under `~/.coder-modules/edd88-pixel/cloudcli` on the persistent home volume. To disable it, turn off the switch and restart the workspace after active agents finish. The next start omits the app and its install/start scripts, while retaining saved data. Check `logs/install.log`, `logs/start.log` and `logs/cloudcli.log` in that directory if startup fails.
 
+### Coding agents
+
+Select **Claude Code**, **Codex CLI**, both, or neither. Claude is selected by default so existing remote-control and runner settings remain available on upgrade. Selecting Claude exposes its existing switches; permission settings appear only with remote control enabled, and runner capacity appears only with the runner enabled. The existing parameter names and types are retained. The base image still includes Claude even when its integrations are deselected.
+
+Selecting Codex installs it through the [Codex registry module](https://registry.coder.com/modules/coder-labs/codex) (`5.5.0`, CLI `0.172.0`) and adds a **Codex** terminal app. Wait for the Codex installation script to finish, then open the app and complete login and project trust yourself. The app starts in the workspace project directory; use the terminal to work in another DDEV project. It runs on the workspace host, so use `ddev exec` for commands inside your project's container.
+
+**Codex: show saved sessions on launch** appears only when Codex is selected. It opens the session picker; it does not attach to an already-running terminal process. Configure models and MCP tools inside Codex. The module preserves your Codex configuration and authentication instead of supplying API keys or overwriting `config.toml`. Installation logs are under `~/.coder-modules/coder-labs/codex/logs/`.
+
+Changing agent selections requires a workspace restart. Deselecting Codex removes its app and installation pipeline while retaining its binary, configuration and saved sessions on the home volume. Wait for active agents to finish before restarting. No task prompt is submitted by this integration. Claude's remote-control and self-hosted-runner modes remain specific to Claude; this does not add AgentAPI or change any downstream migration runner.
+
 ### Enable Claude Code remote control
 
 Off by default. Turn it on to control Claude Code running in this workspace from [claude.ai/code](https://claude.ai/code) or the Claude mobile app. **Claude Code: skip permission prompts** passes `--dangerously-skip-permissions`. See [Claude Code](../workspaces/ai-tools.md#claude-code-remote-control).

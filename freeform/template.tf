@@ -479,11 +479,15 @@ module "cloudcli" {
 }
 
 module "claude_remote_control" {
-  source   = "./modules/claude-remote-control"
-  agent_id = coder_agent.main.id
+  show_parameters      = contains(local.selected_coding_agents, "claude")
+  conditional_settings = true
+  source               = "./modules/claude-remote-control"
+  agent_id             = coder_agent.main.id
 }
 
 module "claude_self_hosted_runner" {
+  show_parameters        = contains(local.selected_coding_agents, "claude")
+  conditional_settings   = true
   source                 = "./modules/claude-self-hosted-runner"
   remote_control_enabled = module.claude_remote_control.enabled
 }
@@ -608,7 +612,8 @@ resource "docker_container" "workspace" {
     "ELECTRON_NO_SANDBOX=1",
   ]
 
-  command = ["sh", "-c", coder_agent.main.init_script]
+  # Module scripts run concurrently with startup_script. Prepare the home first.
+  command = ["sh", "-c", "sudo chown coder:coder /home/coder && ${coder_agent.main.init_script}"]
   restart = "unless-stopped"
 
   security_opts = [

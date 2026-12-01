@@ -1,6 +1,6 @@
 # Canvas Migration on FG Freeform
 
-`freeform/template.tf` is the canonical base. `make sync-shared` copies it unchanged into this directory together with the canonical shared modules and scripts. `migration_override.tf` specializes existing Terraform blocks; `migration.tf` adds migration parameters and app buttons. Make base changes in Freeform and migration changes only in those extension files.
+`freeform/template.tf` and `freeform/coding-agents.tf` are the canonical base. `make sync-shared` copies it unchanged into this directory together with the canonical shared modules and scripts. `migration_override.tf` specializes existing Terraform blocks; `migration.tf` adds migration parameters and app buttons. Make base changes in Freeform and migration changes only in those extension files.
 
 This uses Terraform's native override-file rules to retain the resource addresses, project parameter name, home directory path and volume names used by the existing `canvas-migration` template. Moving the entire base into a child module would change those addresses. Do not hand-edit the generated `template.tf`, and do not remove an extension without reviewing the merged configuration.
 
@@ -29,3 +29,9 @@ The workbench imports this archive with `modules/coder/import-template.mjs`, add
 The Coder provisioner needs the existing Sysbox runtime, Docker access and workspace cleanup helper. The installer still fetches `canvas-storybook-ai@feat/coder`; pinning this template does not make that remote installer immutable. Complete Claude authentication in the workspace yourself.
 
 Setup writes `~/.local/state/canvas-migration/installed` only after verification. It preserves an existing project without that marker; inspect the setup log, repair the project, then run `~/.local/bin/migration-setup --verify-existing`. Existing projects are not reinstalled on restart.
+
+## Optional Codex
+
+The dashboard continues launching migrations with Claude only. The Canvas form offers Codex under **Additional coding agents**; Claude is required independently of that selection. CloudCLI is a separate switch and defaults off. Codex models, authentication and MCP settings remain user-managed.
+
+The Codex module must use `workdir = null` in this extension. Creating the project directory before migration setup would trigger the existing-project protection and prevent installation. The terminal launcher still opens `local.workspace_directory` after setup. Run fresh-workspace installation checks when changing this contract.
