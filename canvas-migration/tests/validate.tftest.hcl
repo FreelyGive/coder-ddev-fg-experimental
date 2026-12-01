@@ -71,7 +71,7 @@ run "optional_codex_keeps_claude" {
 run "sharing" {
   command = plan
   override_data {
-    target = data.coder_parameter.share_projects
+    target = data.coder_parameter.project_sharing
     values = { value = "true" }
   }
   assert {
@@ -184,5 +184,17 @@ run "memory_limit_uses_megabytes" {
   assert {
     condition     = docker_container.workspace[0].memory == 8192
     error_message = "The Docker provider expects MB: an 8 GiB workspace must request 8192 MB."
+  }
+}
+
+run "team_sharing" {
+  command = plan
+  override_data {
+    target = data.coder_parameter.project_sharing
+    values = { value = "team" }
+  }
+  assert {
+    condition     = coder_app.ddev_web["migration"].share == "authenticated" && coder_app.storybook.share == "authenticated" && coder_app.mailpit["migration"].share == "owner"
+    error_message = "Team sharing must require sign-in for Drupal and Storybook while auxiliary apps stay private."
   }
 }

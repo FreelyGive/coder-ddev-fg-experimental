@@ -14,8 +14,8 @@ data "coder_parameter" "project_names" {
   }
 }
 
-data "coder_parameter" "share_projects" {
-  description = "Make Drupal and Storybook public (no Coder sign-in). Drupal initially uses admin/admin; change that before sharing. Mailpit, xhgui and Adminer stay private. Takes effect on restart."
+data "coder_parameter" "project_sharing" {
+  description = "Choose private, signed-in Coder users, or public access for Drupal and Storybook. Drupal initially uses admin/admin; change that before sharing. Mailpit, xhgui and Adminer stay private. Takes effect on restart."
 }
 
 locals {

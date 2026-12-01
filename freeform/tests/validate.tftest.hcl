@@ -104,26 +104,26 @@ run "sharing_enabled_for_all_projects" {
     }
   }
   override_data {
-    target = data.coder_parameter.share_projects
+    target = data.coder_parameter.project_sharing
     values = {
       value = "true"
     }
   }
   assert {
     condition     = coder_app.ddev_web["drupal"].share == "public"
-    error_message = "coder_app.ddev_web[\"drupal\"] must be share=public when share_projects=true"
+    error_message = "coder_app.ddev_web[\"drupal\"] must be share=public when project_sharing=true"
   }
   assert {
     condition     = coder_app.ddev_web["wordpress"].share == "public"
-    error_message = "coder_app.ddev_web[\"wordpress\"] must be share=public when share_projects=true"
+    error_message = "coder_app.ddev_web[\"wordpress\"] must be share=public when project_sharing=true"
   }
   assert {
     condition     = coder_app.mailpit["drupal"].share == "owner"
-    error_message = "coder_app.mailpit must stay share=owner even when share_projects=true"
+    error_message = "coder_app.mailpit must stay share=owner even when project_sharing=true"
   }
   assert {
     condition     = coder_app.xhgui["drupal"].share == "owner"
-    error_message = "coder_app.xhgui must stay share=owner even when share_projects=true"
+    error_message = "coder_app.xhgui must stay share=owner even when project_sharing=true"
   }
 }
 
@@ -398,5 +398,34 @@ run "memory_limit_uses_megabytes" {
   assert {
     condition     = docker_container.workspace[0].memory == 8192
     error_message = "The Docker provider expects MB: an 8 GiB workspace must request 8192 MB."
+  }
+}
+
+run "sharing_with_signed_in_users" {
+  command = plan
+  variables { enable_adminer = true }
+  override_data {
+    target = data.coder_parameter.project_names
+    values = { value = "drupal,wordpress" }
+  }
+  override_data {
+    target = data.coder_parameter.project_sharing
+    values = { value = "team" }
+  }
+  override_data {
+    target = data.coder_parameter.enable_cloudcli
+    values = { value = "true" }
+  }
+  assert {
+    condition     = alltrue([for app in coder_app.ddev_web : app.share == "authenticated"])
+    error_message = "Every project site must require Coder sign-in in team mode."
+  }
+  assert {
+    condition     = alltrue([for app in coder_app.mailpit : app.share == "owner"]) && alltrue([for app in coder_app.xhgui : app.share == "owner"]) && alltrue([for app in coder_app.adminer : app.share == "owner"])
+    error_message = "Mailpit, xhgui and Adminer must remain private in team mode."
+  }
+  assert {
+    condition     = data.coder_parameter.project_sharing.default == "false" && data.coder_parameter.project_sharing.type == "string" && length(module.cloudcli) == 1
+    error_message = "Team sharing must be opt-in and independent of CloudCLI."
   }
 }

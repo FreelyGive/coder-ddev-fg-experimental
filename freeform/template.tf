@@ -77,15 +77,28 @@ data "coder_parameter" "project_names" {
   order        = 1
 }
 
-data "coder_parameter" "share_projects" {
-  name         = "share_projects"
-  display_name = "Public Sharing"
-  description  = "Make every listed DDEV project's site public (anyone with the link, no Coder sign-in) so you can share work-in-progress outside Coder. Mailpit, xhgui, and Adminer always stay private. Applies to all projects listed above. Takes effect the next time this workspace restarts."
-  type         = "bool"
-  form_type    = "switch"
+data "coder_parameter" "project_sharing" {
+  name         = "project_sharing"
+  display_name = "Project Sharing"
+  description  = "Who can open each listed DDEV project's site. Private: only you. FreelyGive team: anyone signed in to this Coder (use this to share with colleagues). Public: anyone with the link, no sign-in; only for sites with nothing sensitive and no login worth guessing. Mailpit, xhgui and Adminer always stay private. Takes effect the next time this workspace restarts."
+  type         = "string"
+  form_type    = "dropdown"
   default      = "false"
   mutable      = true
   order        = 2
+  # New name: never change the type of the earlier share_projects boolean.
+  option {
+    name  = "Private (only me)"
+    value = "false"
+  }
+  option {
+    name  = "FreelyGive team (signed-in Coder users)"
+    value = "team"
+  }
+  option {
+    name  = "Public (anyone with the link)"
+    value = "true"
+  }
 }
 
 data "coder_parameter" "enable_cloudcli" {
@@ -156,10 +169,8 @@ locals {
     : [data.coder_workspace.me.name]
   )
 
-  # mock_data in tftest returns "[]" for all parameters regardless of declared
-  # type; try() catches tobool("[]") failing and falls back to private/"owner".
-  share_projects_public = try(tobool(data.coder_parameter.share_projects.value), false)
-  project_share_level   = local.share_projects_public ? "public" : "owner"
+  # Unknown/mock values fall back to private; real options are validated by Coder.
+  project_share_level = lookup({ "true" = "public", "team" = "authenticated" }, data.coder_parameter.project_sharing.value, "owner")
 }
 
 variable "workspace_image_registry" {
@@ -493,8 +504,8 @@ module "claude_self_hosted_runner" {
 # One coder_app per project name. All route to ddev-router on port 8080.
 # ddev-router dispatches by Host header: {slug}--{workspace}--{owner}.{domain}
 # The DDEV project name must equal the slug for coder-routes to build the correct rule.
-# Sharing is controlled by data.coder_parameter.share_projects (Public Sharing
-# switch above) and applies to every listed project's primary site alike.
+# Sharing is controlled by data.coder_parameter.project_sharing (Project Sharing
+# dropdown above) and applies to every listed project's primary site alike.
 resource "coder_app" "ddev_web" {
   for_each     = toset(local.project_names)
   agent_id     = coder_agent.main.id
@@ -649,7 +660,7 @@ resource "coder_metadata" "workspace_info" {
   }
   item {
     key   = "sharing"
-    value = local.share_projects_public ? "Public (anyone with the link)" : "Private (owner only)"
+    value = lookup({ public = "Public (anyone with the link)", authenticated = "FreelyGive team (signed-in Coder users)" }, local.project_share_level, "Private (owner only)")
   }
   item {
     key   = "cpu"

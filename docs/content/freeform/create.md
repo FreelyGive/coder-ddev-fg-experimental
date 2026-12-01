@@ -24,9 +24,9 @@ Leave it empty for a single project with the same name as the workspace.
 !!! warning "Names must match exactly"
     The name you list here must be exactly the name of the DDEV project (`name:` in `.ddev/config.yaml`, set with `ddev config --project-name=...`). Use lowercase letters, digits and hyphens. If a project isn't listed, its site has no app button and no working URL. `ddev coder-setup` warns you when this happens.
 
-### Public Sharing
+### Project Sharing (FG fork)
 
-Off by default, so only you can open your sites. Turn it on to let anyone with the link open every listed project's site, without signing in. Mailpit and xhgui always stay private. See [Sharing your site](sharing.md).
+Choose **Private (only me)**, **FreelyGive team (signed-in Coder users)**, or **Public (anyone with the link)** for every listed project's site. Private is the default. Team access means any signed-in user on this Coder deployment, not a particular group. Mailpit, xhgui and Adminer stay private. This controls website access, not workspace collaboration. Existing workspaces must reselect their sharing level when upgrading from the old Public Sharing switch or manually edited team-sharing version; the new parameter defaults private. See [Sharing your site](sharing.md).
 
 ### VS Code Extensions
 
@@ -38,7 +38,7 @@ This option is available in FG Freeform and its Canvas Migration derivative; it 
 
 Off by default. Turn it on to add a private **CloudCLI** browser app for agent sessions in this workspace. Wait for the app to become healthy, then complete CloudCLI's first-use account setup. Coder sign-in and CloudCLI sign-in are separate. The module does not install or authenticate coding agents; set up your chosen agent in the workspace separately.
 
-The integration pins the [CloudCLI registry module](https://registry.coder.com/modules/edd88-pixel/cloudcli) to `1.0.1` and CloudCLI to `1.35.0`. It requires Node.js 22 or newer and npm, supplied by the current workspace image. The Coder deployment needs wildcard app URLs with TLS and WebSocket support. CloudCLI listens on loopback port `3001` and uses an owner-only subdomain app; **Public Sharing** for DDEV projects does not expose it.
+The integration pins the [CloudCLI registry module](https://registry.coder.com/modules/edd88-pixel/cloudcli) to `1.0.1` and CloudCLI to `1.35.0`. It requires Node.js 22 or newer and npm, supplied by the current workspace image. The Coder deployment needs wildcard app URLs with TLS and WebSocket support. CloudCLI listens on loopback port `3001` and uses an owner-only subdomain app; **Project Sharing** for DDEV projects does not expose it.
 
 Project discovery covers `/home/coder`. Session history belongs to this workspace; the app does not aggregate sessions from other Coder workspaces. Finding saved history does not guarantee attachment to an agent already running in another terminal. Verify resume behavior before using it to control an existing session.
 
