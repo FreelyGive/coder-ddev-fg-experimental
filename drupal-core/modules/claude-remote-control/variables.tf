@@ -14,3 +14,15 @@ variable "app_order" {
   type        = number
   default     = 12
 }
+
+variable "show_parameters" {
+  description = "Whether to expose and enable this Claude integration."
+  type        = bool
+  default     = true
+}
+
+variable "conditional_settings" {
+  description = "Only show dependent settings when this Claude integration is enabled."
+  type        = bool
+  default     = false
+}

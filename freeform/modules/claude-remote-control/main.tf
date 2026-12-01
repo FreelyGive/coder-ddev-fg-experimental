@@ -1,4 +1,5 @@
 data "coder_parameter" "enable_claude_code" {
+  count        = var.show_parameters ? 1 : 0
   name         = "enable_claude_code"
   display_name = "Enable Claude Code remote control"
   description  = <<-EOT
@@ -19,6 +20,7 @@ data "coder_parameter" "enable_claude_code" {
 }
 
 data "coder_parameter" "claude_code_skip_permissions" {
+  count        = var.show_parameters && (!var.conditional_settings || local.enabled) ? 1 : 0
   name         = "claude_code_skip_permissions"
   display_name = "Claude Code: skip permission prompts"
   description  = "Pass --dangerously-skip-permissions. Only takes effect when remote control is enabled."
@@ -33,8 +35,8 @@ locals {
   # Deliberately compared as strings, not tobool(): the blanket coder_parameter
   # mock in callers' tests defaults every parameter's value to "[]", which
   # tobool() would reject outright.
-  enabled          = data.coder_parameter.enable_claude_code.value == "true"
-  skip_permissions = data.coder_parameter.claude_code_skip_permissions.value == "true"
+  enabled          = try(data.coder_parameter.enable_claude_code[0].value == "true", false)
+  skip_permissions = try(data.coder_parameter.claude_code_skip_permissions[0].value == "true", false)
   extra_flags      = local.skip_permissions ? "--dangerously-skip-permissions" : ""
 
   # `claude` is installed via Homebrew (linuxbrew), which is only on PATH in
