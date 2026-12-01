@@ -87,6 +87,17 @@ data "coder_parameter" "share_projects" {
   order        = 2
 }
 
+data "coder_parameter" "enable_cloudcli" {
+  name         = "enable_cloudcli"
+  display_name = "Enable CloudCLI (experimental)"
+  description  = "Browser UI for agent sessions in this workspace. Installs CloudCLI on startup; requires its own first-use sign-in setup. Does not install or authenticate coding agents."
+  type         = "bool"
+  form_type    = "switch"
+  default      = "false"
+  mutable      = true
+  order        = 30
+}
+
 data "coder_parameter" "vscode_extensions" {
   name         = "vscode_extensions"
   display_name = "VS Code Extensions"
@@ -443,6 +454,19 @@ module "vscode-web" {
   accept_license = true
   order          = 2
   extensions     = local.selected_extensions
+}
+
+# CloudCLI stays private independently of project sharing. Its registry module
+# uses a subdomain app for root-relative API/WebSocket routes and loopback HTTP.
+module "cloudcli" {
+  count            = try(tobool(data.coder_parameter.enable_cloudcli.value), false) ? data.coder_workspace.me.start_count : 0
+  source           = "registry.coder.com/edd88-pixel/cloudcli/coder"
+  version          = "1.0.1"
+  agent_id         = coder_agent.main.id
+  cloudcli_version = "1.35.0"
+  port             = 3001
+  workspaces_root  = local.workspace_home
+  order            = 3
 }
 
 module "claude_remote_control" {

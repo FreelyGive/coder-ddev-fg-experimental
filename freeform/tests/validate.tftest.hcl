@@ -350,3 +350,39 @@ run "claude_runner_refuses_alongside_remote_control" {
     error_message = "the runner snippet must know remote control is on, so it refuses to start"
   }
 }
+
+run "cloudcli_disabled_by_default" {
+  command = plan
+  assert {
+    condition     = data.coder_parameter.enable_cloudcli.default == "false" && length(module.cloudcli) == 0
+    error_message = "CloudCLI must be opt-in and create no install/start pipeline when disabled."
+  }
+}
+
+run "cloudcli_enabled" {
+  command = plan
+  override_data {
+    target = data.coder_parameter.enable_cloudcli
+    values = { value = "true" }
+  }
+  assert {
+    condition     = length(module.cloudcli) == 1 && contains(module.cloudcli[0].scripts, "edd88-pixel-cloudcli-start_script")
+    error_message = "Enabling CloudCLI must attach its install/start pipeline to the running workspace."
+  }
+}
+
+run "cloudcli_absent_when_stopped" {
+  command = plan
+  override_data {
+    target = data.coder_parameter.enable_cloudcli
+    values = { value = "true" }
+  }
+  override_data {
+    target = data.coder_workspace.me
+    values = { start_count = 0, id = "mock-workspace-id", name = "test-workspace" }
+  }
+  assert {
+    condition     = length(module.cloudcli) == 0
+    error_message = "A stopped workspace must not keep a CloudCLI app or startup scripts."
+  }
+}
