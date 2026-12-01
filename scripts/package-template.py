@@ -12,7 +12,7 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = "https://github.com/FreelyGive/coder-ddev-fg-experimental.git"
-COMMON = ["template.tf", "coding-agents.tf", "vscode-extensions.tf", "bashrc-symlink-guard.sh",
+COMMON = ["template.tf", "coding-agents.tf", "codex-system-config.sh", "codex-remote.py", "vscode-extensions.tf", "bashrc-symlink-guard.sh",
           "ssh-agent-setup.sh", "mkcert-setup.sh", ".terraform.lock.hcl", "README.md"]
 MIGRATION = ["migration.tf", "migration_override.tf", "migration-setup.sh",
              "migration-session.py", "start-building-ui.sh", "MAINTAINERS.md"]
@@ -32,6 +32,10 @@ def collect(template):
         raise ValueError("Canvas base differs from Freeform; run make sync-shared.")
     if template == "canvas-migration" and (directory / "coding-agents.tf").read_bytes() != (ROOT / "freeform/coding-agents.tf").read_bytes():
         raise ValueError("Canvas coding agents differ from Freeform; run make sync-shared.")
+    if template == "canvas-migration" and (directory / "codex-system-config.sh").read_bytes() != (ROOT / "freeform/codex-system-config.sh").read_bytes():
+        raise ValueError("Canvas Codex defaults helper differs from Freeform; run make sync-shared.")
+    if template == "canvas-migration" and (directory / "codex-remote.py").read_bytes() != (ROOT / "freeform/codex-remote.py").read_bytes():
+        raise ValueError("Canvas Codex remote helper differs from Freeform; run make sync-shared.")
     paths = [directory / name for name in COMMON + (MIGRATION if template == "canvas-migration" else [])]
     for module in MODULES:
         canonical = ROOT / "modules" / module
@@ -60,7 +64,8 @@ def collect(template):
 def build(template, output):
     files = collect(template)
     image_version = (ROOT / "VERSION").read_text().strip()
-    files["release_override.tf.json"] = (json.dumps({"variable": {"image_version": {"default": image_version}}}, indent=2) + "\n").encode()
+    # Coder's dynamic-parameter parser merges HCL overrides, but skips JSON overrides.
+    files["release_override.tf"] = ('variable "image_version" {\n  default = ' + json.dumps(image_version) + '\n}\n').encode()
     base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(["git", "status", "--porcelain", "--", template, "freeform", "modules", "shared", "VERSION", "scripts/package-template.py"], cwd=ROOT, text=True).strip()
     provenance = {

@@ -103,3 +103,43 @@ Validation: 56 standalone and 71 combined Terraform mock tests passed, with form
 Authentication, model/MCP interaction, session resume and login persistence require user acceptance. The trial does not establish Codex compatibility with the dashboard's Claude hooks. Existing migration workspaces and globally active template versions are unchanged; exact trial identities and retention decisions are recorded in the ignored branch-local inventory.
 
 The fresh Canvas trial was stopped during Drupal installation after observing almost-full 4 GiB swap and saturated CPU on the shared host. Its partial project is retained for review; full v5 startup needs a fresh trial with adequate capacity. The Freeform trial passed restart with Codex available. The final v5 Canvas form retains required Claude, optional Codex and default-off CloudCLI.
+
+## Standalone Codex desktop setup, 2026-12-01
+
+An opt-in `codex_desktop_setup` parameter now exposes a personalized connection guide through the Codex Desktop Setup app. It explains SSH discovery, owner-qualified connections, desktop project labels, the pre-created workspace folder, and user-operated Remote Control pairing. Claude continues starting in home; Codex retains its workspace-specific folder. The setting does not automatically pair devices, bypass permissions or revoke existing connections when disabled.
+
+The Codex module's pre-install hook installs distribution bubblewrap if needed; its post-install hook runs a no-op sandbox probe and reports failures without blocking login/connection setup. A user-created Freeform trial confirmed desktop SSH access and ChatGPT authentication. Installing bubblewrap did not resolve its user-namespace/network isolation failure. The host AppArmor profile remedy is documented separately and is not yet verified; no global sysctl or security policy was changed.
+
+`freeform-fg-agents-v5-desktop` was uploaded as an inactive trial from uncommitted source. It includes default-off CloudCLI and HCL release overrides, replacing the JSON override that Coder's preview skips. No workspace was upgraded or restarted and no migration template was uploaded. Validation passed: 57 standalone tests, 72 combined tests, two package tests, Terraform validation/formatting and all documentation checks. The prerequisite and diagnostic scripts were tested in the assigned user workspace. Full startup of the new version and its browser form still require a trial; source changes remain uncommitted.
+
+## Shared home and opt-in Codex permissions, 2026-12-01
+
+`freeform-fg-agents-v6-permissions` is the next inactive trial, uploaded from uncommitted source. Both agent launchers and the Freeform terminal/SSH starting directory now use `/home/coder`. Desktop project entries still require their own one-time folder selection; existing entries are not rewritten. Canvas retains its explicit migration directory override; no migration version was uploaded.
+
+The new `codex_skip_permissions` switch is visible only with Codex selected and defaults off. Enabling it passes `--dangerously-bypass-approvals-and-sandbox` to the Codex terminal app, including its resume picker, and skips the sandbox probe with an explicit log message. Desktop-created chats retain their own permission control and need Full access selected separately. User configuration, existing processes and host AppArmor settings are unchanged. The workspace container is the outer isolation boundary in this mode.
+
+Validation passed: 59 standalone and 74 combined Terraform tests, two package tests, template validation/formatting and documentation checks. Harmless local shell tests verified that full-access mode skips the probe, while normal mode reports a successful or failed probe. Coder import succeeded; no workspace was created, restarted or upgraded. Full runtime acceptance of the new version remains pending. The active team-sharing version was preserved. The host repair helper is optional, syntax-checked only and has not been run on the server.
+
+## Host defaults and recovered team sharing, 2026-12-01
+
+Recovered the manual team website-sharing change as commit `b347d3f` on `20261201_jamesabrahams_team_sharing`, then fast-forwarded `fg-experimental` to that commit while preserving the pending Codex changes. See [the separate sharing proposal](proposals/team-sharing.md). The new `project_sharing` parameter avoids the deployed bool-to-string type change; existing workspaces must reselect their intended access level. Team access means any signed-in Coder user, not workspace or SSH collaboration. Canvas source is kept synchronized, but no migration version or workbench caller was deployed.
+
+Uploaded `freeform-fg-agents-v7-host-defaults` as an inactive combined Freeform candidate. Coder import succeeded; the active version remains `freeform-cloudcli-v2-team-sharing`. The package records sharing commit `b347d3f` as its base and an uncommitted source tree for the pending Codex and packaging changes. No workspace was created, restarted or modified by this follow-up.
+
+The Codex switch stays default off. When enabled it sets full-access/no-approval system defaults inside the workspace before Coder starts and retains the terminal bypass flag. Turning it off or deselecting Codex removes only exact template-owned defaults. User configuration, independently managed system files and saved chat permissions are preserved. User/project/client choices can override the default.
+
+Validation: 61 standalone and 78 combined Terraform mock tests, five configuration-helper tests in each tree, two packaging tests, template validation, strict docs build, Markdown lint, documented-parameter checks, shell syntax and whitespace checks passed. Fresh-workspace desktop adoption, the real parameter-form upgrade, and signed-in versus anonymous website access remain runtime checks; no paid agent task was run.
+
+## Direct Codex pairing and project registration, 2026-12-01
+
+Uploaded `freeform-fg-agents-v8-pairing` as an inactive combined Freeform candidate; Coder import succeeded. The active version remains `freeform-cloudcli-v2-team-sharing`. Pending Codex and packaging changes remain uncommitted above sharing commit `b347d3f`. No workspace was restarted or upgraded and no migration template was uploaded.
+
+The new default-off `codex_remote_control` parameter replaces the instructions-only desktop setting. Once authenticated, enabled workspace startup starts the daemon without generating a pairing code. The Codex Pair terminal button starts the daemon if necessary and generates a fresh code interactively. Using a new parameter name prevents an existing instructions-only selection from silently enabling the service.
+
+The helper registers a project named after the workspace at the shared agent directory (`/home/coder` for Freeform), reuses any existing same-root project, and adds trust only when no explicit trust decision exists. Registration uses the experimental project API over the daemon's private Unix WebSocket; unsupported registration leaves pairing usable with manual project instructions. Canvas retains its explicit project directory override and defers registration while that directory is absent.
+
+The user confirmed manual direct pairing works. In the designated existing workspace, Codex 0.172.0 accepted project creation, persisted the project across API connections, reused its ID on a second invocation, and reported the intended root as trusted. No agent prompt or additional device pairing was initiated. The desktop still listed its manually created project at the same root: automatic desktop sidebar visibility remains unverified, and the guide retains a manual fallback. Fresh v8 startup and the complete button flow still require user acceptance.
+
+Validation passed: 62 standalone and 79 combined Terraform mock tests, 13 helper tests in each checkout, two packaging tests, template validation/formatting, strict documentation builds, Markdown lint and documented-parameter checks. Exact package checksum, uploaded version ID and trial identity are recorded in ignored branch-local inventory.
+
+Commit follow-up: the reusable Freeform changes are committed as `21d304f` on the coding-agents branch and merged into `fg-experimental` by `86b5e8c`. The integration follow-up includes the synchronized Canvas base, archive fix and trial notes. The v8 upload above retains its original uncommitted-source provenance; committing locally does not replace that uploaded archive or activate a template. The user performs the Git pushes.

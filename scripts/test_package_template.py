@@ -25,7 +25,12 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(provenance["sourceTreeSha256"], package.tree_digest(files))
             self.assertEqual(files["template.tf"], (package.ROOT / "freeform/template.tf").read_bytes())
             self.assertIn("migration_override.tf", files)
+            self.assertEqual(files["codex-remote.py"], (package.ROOT / "freeform/codex-remote.py").read_bytes())
+            self.assertEqual(files["codex-system-config.sh"], (package.ROOT / "freeform/codex-system-config.sh").read_bytes())
             self.assertIn(".terraform.lock.hcl", files)
+            self.assertNotIn("release_override.tf.json", files)
+            self.assertEqual(files["release_override.tf"].decode(),
+                             'variable "image_version" {\n  default = ' + json.dumps(provenance["imageVersion"]) + '\n}\n')
             self.assertFalse(any(".terraform/" in p or ".tfstate" in p or p.startswith("tests/") for p in files))
 
     def test_generic_freeform_does_not_include_migration(self):
