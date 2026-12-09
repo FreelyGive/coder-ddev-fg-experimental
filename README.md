@@ -15,6 +15,15 @@ Coder workspace template for DDEV-based development with Docker-in-Docker suppor
 
 **Advanced:** open the [manual Drupal core template](https://coder.ddev.com/templates/coder/drupal-core/workspace?mode=manual) directly if you already know every parameter you need.
 
+## Keeping Freeform Experimental up to date
+
+Before a template release, or when an agent gains a feature you need, ask your coding agent: **“Run the Freeform update review and recommend what to update.”** Agents with repository skill discovery can use `$freeform-update-review`. The [review instructions](.agents/skills/freeform-update-review/SKILL.md) also work directly from this checkout.
+
+1. **Check.** Run `python3 scripts/freeform-tool-versions.py` from the repository root. It reports CLI pins, Coder modules, locked Terraform providers and the published Claude Code cask. The agent also checks image installers and upstream changes to our Claude Remote Control and runner modules.
+2. **Decide.** Review release notes and compatibility. Ask for the benefit, which source would change, and what an existing workspace would need. For Claude, `claude --version` inside the workspace gives the installed version.
+3. **Apply and test.** To update a CLI pin, run `python3 scripts/freeform-tool-versions.py --update codex` or `--update cloudcli`. Module and image updates follow their own build paths. Validate the template and test the affected app before release.
+4. **Release.** Publish the tested package with a new template version and promote it for new workspaces. Existing workspaces can take it on their next template update. Claude lives on a persistent Homebrew volume, so an existing workspace may also need a [Claude Code upgrade](docs/content/workspaces/ai-tools.md#keeping-claude-code-up-to-date).
+
 ## Features
 
 - **Custom Base Image**: Ubuntu 24.04 LTS with essential development tools

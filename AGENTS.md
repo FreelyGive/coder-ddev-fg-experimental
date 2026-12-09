@@ -18,6 +18,10 @@ denied. Personal overrides go in `.claude/settings.local.json` or
 `CLAUDE.local.md`, both gitignored; a `CLAUDE.local.md` can stop Claude Code
 from loading this file, so add an `@AGENTS.md` import to it if you use one.
 
+## Freeform Experimental dependency reviews
+
+When asked what needs updating, follow the repository's [Freeform update review skill](.agents/skills/freeform-update-review/SKILL.md). Start with `python3 scripts/freeform-tool-versions.py`, then inspect the image and upstream local-module changes. Report the benefit, compatibility, owner and rollout step for each recommendation. The [README workflow](README.md#keeping-freeform-experimental-up-to-date) explains how maintainers request and apply the review.
+
 ## Overview
 
 This project provides a Coder v2+ template for DDEV-based development environments using Docker-in-Docker via Sysbox runtime. It creates isolated workspaces with full Docker daemon support for running DDEV projects.
