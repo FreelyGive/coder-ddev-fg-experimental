@@ -1,0 +1,30 @@
+[Unit]
+Description=Freeform Herdr device gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+EnvironmentFile=/etc/freeform-herdr/config
+LoadCredential=host-seed:/etc/freeform-herdr/host-seed
+LoadCredential=oauth-secret:/etc/freeform-herdr/oauth-secret
+ExecStart=/usr/local/libexec/freeform-herdr portal
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,109 @@
+diff --git a/scripts/package-template.py b/scripts/package-template.py
+--- a/scripts/package-template.py
++++ b/scripts/package-template.py
+@@ -37,5 +37,6 @@
+     if template == "canvas-migration" and (directory / "codex-remote.py").read_bytes() != (ROOT / "freeform/codex-remote.py").read_bytes():
+         raise ValueError("Canvas Codex remote helper differs from Freeform; run make sync-shared.")
+-    paths = [directory / name for name in COMMON + (MIGRATION if template == "canvas-migration" else [])]
++    extensions = MIGRATION if template == "canvas-migration" else ["herdr.tf", "herdr-install.sh"]
++    paths = [directory / name for name in COMMON + extensions]
+     for module in MODULES:
+         canonical = ROOT / "modules" / module
+diff --git a/scripts/test_package_template.py b/scripts/test_package_template.py
+--- a/scripts/test_package_template.py
++++ b/scripts/test_package_template.py
+@@ -26,4 +26,6 @@
+             self.assertEqual(files["template.tf"], (package.ROOT / "freeform/template.tf").read_bytes())
+             self.assertIn("migration_override.tf", files)
++            self.assertNotIn("herdr.tf", files)
++            self.assertNotIn("herdr-install.sh", files)
+             self.assertEqual(files["codex-remote.py"], (package.ROOT / "freeform/codex-remote.py").read_bytes())
+             self.assertEqual(files["codex-system-config.sh"], (package.ROOT / "freeform/codex-system-config.sh").read_bytes())
+@@ -36,4 +38,6 @@
+     def test_generic_freeform_does_not_include_migration(self):
+         files = package.collect("freeform")
++        self.assertIn("herdr.tf", files)
++        self.assertIn("herdr-install.sh", files)
+         self.assertNotIn("migration_override.tf", files)
+         self.assertNotIn("migration-setup.sh", files)
+diff --git a/experiments/README.md b/experiments/README.md
+--- a/experiments/README.md
++++ b/experiments/README.md
+@@ -5,5 +5,5 @@
+ ## Current state
+
+-The initial baseline is upstream commit `7d46ecb33182e29990b62e415cd6410f9a449b8b`. Canvas Migration now consumes the canonical Freeform Terraform source with a migration-specific extension and shared modules. Deterministic packaging records the exact source content for the workbench. Optional CloudCLI passed an existing-workspace smoke trial; agent control and later restart persistence still need testing. Agent selection, Herdr and worktree helpers remain planned. Track evidence and upstream links in [TRACKER.md](TRACKER.md).
++The initial baseline is upstream commit `7d46ecb33182e29990b62e415cd6410f9a449b8b`. Canvas Migration now consumes the canonical Freeform Terraform source with a migration-specific extension and shared modules. Deterministic packaging records the exact source content for the workbench. Optional CloudCLI passed an existing-workspace smoke trial; agent control and later restart persistence still need testing. Agent selection and worktree helpers remain planned. The [Herdr trial](proposals/herdr.md) is paused while we focus on Coder workspace orchestration first. Track evidence and upstream links in [TRACKER.md](TRACKER.md).
+
+ The fork includes `freeform`, `drupal-core`, `drupal-contrib` and `canvas-migration`. Migration behavior was imported from the workbench's existing v9 package; unfinished Source-destination work stays separate. See [Canvas maintenance](../canvas-migration/MAINTAINERS.md) for provenance, synchronization and packaging.
+diff --git a/experiments/TRACKER.md b/experiments/TRACKER.md
+--- a/experiments/TRACKER.md
++++ b/experiments/TRACKER.md
+@@ -1,5 +1,5 @@
+ # Freeform experiment tracker
+
+-EXP-01, EXP-03 and EXP-06 have a local implementation and candidate package; An existing-workspace CloudCLI smoke trial passed; agent control and login persistence across a later restart remain unverified. Other entries remain planned. No GitHub issues or upstream PRs have been created by this work. Replace pending fields with links and evidence as work progresses.
++EXP-01, EXP-03 and EXP-06 have a local implementation and candidate package; An existing-workspace CloudCLI smoke trial passed; agent control and login persistence across a later restart remain unverified. EXP-05 is paused after a private Coder and DDEV trial. Workspace orchestration takes priority. No GitHub issues or upstream PRs have been created by this work. Replace pending fields with links and evidence as work progresses.
+
+ Upstream preparation on 2026-12-01: `fg-experimental` now includes the previously tested combined branch. CloudCLI has a separate upstream-based feature branch and [proposal write-up](proposals/cloudcli.md); the [coding-agent proposal](proposals/coding-agents.md) tracks the separate Claude/Codex feature. Keep proposal documents on the integration branch and feature branches until upstream acceptance. See the [contribution workflow](README.md#preparing-upstream-contributions).
+@@ -13,5 +13,5 @@
+ | EXP-03 | CloudCLI browser interface trial | Runtime smoke passed; upstream branch extracted | No shared-base dependency; EXP-02 for wider agent matrix | [Proposal](proposals/cloudcli.md) | Not opened |
+ | EXP-04 | Drupal worktrees and database/file lifecycle | Planned | None | Pending | Pending |
+-| EXP-05 | Herdr terminal-session trial | Planned | EXP-02 and EXP-04 for full trial | Pending | Pending |
++| EXP-05 | Herdr orchestration for Freeform | Paused on 2026-12-14 to focus on workspace orchestration first | Existing Freeform, EXP-02 for optional Codex | [Proposal](proposals/herdr.md) | Not opened |
+ | EXP-06 | Migration template consumes pinned FG base | Local candidate | EXP-01 | Pending | Pending |
+
+@@ -58,5 +58,7 @@
+ **Upstream scope:** Reusable DDEV/Freeform lifecycle and routing improvements; distinguish template changes from DDEV-core changes. Separate DDEV projects in one Coder workspace share host access and are not a security boundary.
+
+-## EXP-05: Herdr terminal-session trial
++## EXP-05: Herdr orchestration for Freeform
++
++**Paused on 2026-12-14.** First explore how an agent in a Coder workspace could create other workspaces and coordinate agents inside them independently of Herdr. Defer gateway deployment, mobile pairing and further Herdr trials. The choice between Freeform and a separate orchestration template remains open.
+
+ **Problem:** Developers need to manage several agent terminals and reconnect without losing track of their work.
+@@ -64,5 +66,9 @@
+ **Acceptance:** Evaluate Herdr TUI as an optional workspace tool. Confirm the chosen release/module's session model, reproducible installation and startup behavior. Map panes to explicit project/worktree directories. Evaluate independently of CloudCLI before attempting combined session management. Mobile plugins are outside the initial trial.
+
+-**Validation:** Run supported agents in separate panes/worktrees, inspect idle/working/blocked states, disconnect/reconnect, and test Coder stop/start separately. Document whether sessions survive, can resume, or must restart. Verify project isolation through EXP-04. No trial recorded yet.
++**Trials on 2026-12-12.** The [proposal](proposals/herdr.md) records the local controller trial with two DDEV sites and a separate workspace running both optional runtimes. A Mac Core client verified the workspace ID over a named Coder SSH alias. A separate local SSH gateway reached Core using Coder SDK 2.39.5 and a five-minute grant limited to one workspace. Freeform's active version and the migration package remain unchanged.
++
++**Self-service enrollment.** The local Freeform candidate adds Connect Herdr when the administrator sets the HTTPS portal origin and a running workspace enables Core. The separate Linux gateway uses a workspace hostname and port with per-person Coder authorization and revocable device keys. Two users sharing a workspace and separation from another workspace passed local tests. See the proposal for the wider OAuth trust boundary. No gateway was deployed.
++
++**Remaining validation.** Verify Coder OAuth configuration, a real phone, access loss and device removal on the test deployment. Run actual workers in separate panes, inspect idle/working/blocked states, disconnect and reconnect. Check replies and sign-in handling. Verify a dedicated member and explicit sharing with both allowed and denied targets. Keep worktree isolation under EXP-04.
+
+ **Upstream scope:** Optional integration if it improves the workflow; session-manager fixes belong in their owning project.
+diff --git a/experiments/proposals/README.md b/experiments/proposals/README.md
+--- a/experiments/proposals/README.md
++++ b/experiments/proposals/README.md
+@@ -7,4 +7,5 @@
+ | [Optional CloudCLI](cloudcli.md) | `20261201_jamesabrahams_optional_cloudcli` | Extracted from the combined experiment; validation recorded in the proposal |
+ | [Optional coding agents and conditional settings](coding-agents.md) | `20261201_jamesabrahams_coding_agents` | Claude/Codex implemented; form and CLI install verified; authenticated acceptance pending |
++| [Herdr orchestration](herdr.md) | `20261212_jamesabrahams_freeform_herdr` | Paused on 2026-12-14 to focus on workspace orchestration first |
+
+ Follow the [contribution workflow](../README.md#preparing-upstream-contributions). Track broader experiments in [TRACKER.md](../TRACKER.md). Keep full upstream base and feature revisions, integration evidence and unresolved runtime checks in each proposal. Once a PR exists, add its URL here and in the tracker.
+diff --git a/docs/content/freeform/create.md b/docs/content/freeform/create.md
+--- a/docs/content/freeform/create.md
++++ b/docs/content/freeform/create.md
+@@ -61,3 +61,21 @@
+ Changing agent selections requires a workspace restart. Deselecting Codex removes its apps and installation pipeline while retaining its binary, configuration and saved sessions on the home volume. It does not revoke paired devices; manage those in Codex. Wait for active agents to finish before restarting. No task prompt is submitted by this integration. This does not add AgentAPI or change any downstream migration runner.
+
++### Herdr TUI and Herdr Core
++
++Choose either switch, both, or neither. Both default to off. They install separate runtimes and do not change how Claude Remote Control starts.
++
++- **Herdr TUI** adds an owner-only terminal button. Click it or run `herdr` from a workspace terminal, including an SSH shell. Start your agent inside a TUI pane to see it there.
++- **Herdr Core** starts the service used by [Herdr Desktop](https://herdr.dev/) and [Herdr Mobile](https://herdr.dev/mobile/). Run `hc ls` in the workspace to list its terminals. To create a shell that you can visit from a connected app, run `hc run --bg --name demo bash` and then `hc attach demo`.
++
++On installations with a mobile gateway, select **Connect Herdr**. Sign in as yourself and check the workspace name. Each person needs Coder SSH access. A teammate can open the same Connect Herdr link and sign in separately.
++
++1. In the phone app, add a machine and enter **Address**, **User** and **Port** from the page.
++2. Compare the SSH host fingerprint. Cancel if it differs.
++3. Copy the phone's **public** SSH key to Connect Herdr and select **Authorize**. Retry the connection. Keep the private key on your device. If your app offers no way to copy a public key, stop here.
++4. To revoke access, reopen Connect Herdr and select **Disconnect and remove** for that phone.
++
++The trial lasts up to one hour. Enrolling a phone gives it access to the workspace user's files and Core terminals, including work by other people. Use separate workspaces for separate trust levels. When the gateway is unconfigured, each app needs its own SSH route. The template publishes no workspace ports.
++
++Enabling both lets you compare them. A terminal created under one runtime is not automatically listed in the other. Signing out of a client leaves programs on the running workspace. Stopping the workspace ends live processes. Turning a switch off removes the corresponding startup configuration and button on the next build, leaving the installed files and user data in the home directory.
++
+ ### Enable Claude Code remote control
